@@ -44,7 +44,7 @@ The project code is safe and development will continue after resolving the Git a
 ## 🛠️ Tech Stack
 
 ### Frontend
-- ⚛️ Next.js
+- ⚛️ React.js
 - 🎨 Tailwind CSS
 - 📘 TypeScript
 
