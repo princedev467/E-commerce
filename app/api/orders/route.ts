@@ -1,0 +1,108 @@
+import { NextResponse } from "next/server";
+import { eq, inArray } from "drizzle-orm";
+import { getDb } from "@/db";
+import { orders, orderItems, products } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
+import { getUserOrders } from "@/lib/data";
+import { checkoutSchema } from "@/lib/validation";
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Sign in to view orders" }, { status: 401 });
+  }
+  try {
+    const list = await getUserOrders(user.id);
+    return NextResponse.json({ orders: list });
+  } catch (error) {
+    console.error("GET /api/orders failed:", error);
+    return NextResponse.json({ error: "Failed to load orders" }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Sign in to place an order" },
+      { status: 401 }
+    );
+  }
+
+  const body = await request.json().catch(() => null);
+  const parsed = checkoutSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid checkout details", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+  const data = parsed.data;
+
+  try {
+    const db = getDb();
+    const ids = data.items.map((i) => i.productId);
+    const rows = await db
+      .select()
+      .from(products)
+      .where(inArray(products.id, ids));
+    if (rows.length !== ids.length) {
+      return NextResponse.json(
+        { error: "One or more products in your cart no longer exist" },
+        { status: 400 }
+      );
+    }
+
+    let totalInPaise = 0;
+    for (const item of data.items) {
+      const product = rows.find((r) => r.id === item.productId)!;
+      if (product.stock < item.quantity) {
+        return NextResponse.json(
+          { error: `Only ${product.stock} unit(s) of "${product.name}" are in stock` },
+          { status: 400 }
+        );
+      }
+      totalInPaise += product.priceInPaise * item.quantity;
+    }
+
+    // COD orders stay "pending"; card/UPI use the built-in simulated payment
+    // step and are recorded as paid. Swap this block for a real payment
+    // provider (Razorpay/Stripe) in production.
+    const isCod = data.paymentMethod === "cod";
+
+    const [order] = await db
+      .insert(orders)
+      .values({
+        userId: user.id,
+        status: isCod ? "pending" : "paid",
+        totalInPaise,
+        paymentMethod: data.paymentMethod,
+        paymentStatus: isCod ? "pending" : "paid",
+        shippingName: data.shippingName,
+        shippingAddress: data.shippingAddress,
+        shippingCity: data.shippingCity,
+        shippingPincode: data.shippingPincode,
+      })
+      .returning();
+
+    for (const item of data.items) {
+      const product = rows.find((r) => r.id === item.productId)!;
+      await db.insert(orderItems).values({
+        orderId: order.id,
+        productId: product.id,
+        productName: product.name,
+        quantity: item.quantity,
+        priceInPaise: product.priceInPaise,
+      });
+      await db
+        .update(products)
+        .set({ stock: product.stock - item.quantity })
+        .where(eq(products.id, product.id));
+    }
+
+    return NextResponse.json({ order }, { status: 201 });
+  } catch (error) {
+    console.error("POST /api/orders failed:", error);
+    return NextResponse.json({ error: "Failed to place order" }, { status: 500 });
+  }
+}

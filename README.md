@@ -1,110 +1,168 @@
 # 🛒 E-Commerce Application
 
 <p align="center">
-  A modern full-stack e-commerce platform built with Next.js, Drizzle ORM, PostgreSQL, and Cloudinary.
+  A complete, full-stack e-commerce platform built with <strong>Next.js, TypeScript, Drizzle ORM, PostgreSQL, and Cloudinary</strong>.
 </p>
 
 <p align="center">
-  🚧 <strong>Status: Under Active Development</strong> 🚧
+  ✅ <strong>Status: Completed</strong> — all features listed below are implemented in this repository.
 </p>
 
 ---
 
 ## 📌 Project Overview
 
-This project is a full-stack e-commerce application designed to provide a smooth shopping experience with modern web technologies.
-
-The application is currently **in development**. Core features, backend integration, and production-level improvements are being implemented step by step.
+ShopSphere is a full-stack e-commerce web application with a product catalogue, search and filtering, a persistent shopping cart, JWT-based authentication, checkout with order management, product reviews and ratings, and an admin dashboard for managing products. Prices are in INR, the UI is fully responsive, and the backend is a PostgreSQL database accessed through Drizzle ORM with Zod-validated API routes.
 
 ---
 
-## 🚀 Development Status
+## 🚀 Features & Status
 
 | Feature | Status |
 |---------|--------|
-| Frontend UI | ✅ Completed |
-| Responsive Design | ✅ Completed |
-| Backend Integration | 🚧 In Progress |
-| Authentication | 🚧 In Progress |
-| Database Integration | 🚧 In Progress |
-| Product Management | 🚧 Pending |
-| Order System | ⏳ Planned |
-| Payment Gateway | ⏳ Planned |
+| Product listing with seed catalogue (14 products) | ✅ Completed |
+| Product detail pages with related products | ✅ Completed |
+| Search, category & price filtering, and sorting | ✅ Completed |
+| Shopping cart (add / remove / quantity, totals, persisted in localStorage) | ✅ Completed |
+| User authentication (sign-up / sign-in, bcrypt-hashed passwords, JWT session cookie) | ✅ Completed |
+| Protected routes (checkout, orders, account, admin) via middleware | ✅ Completed |
+| Checkout flow with shipping details and payment method (card / UPI simulated payment, or cash on delivery) | ✅ Completed |
+| Order management (order history, statuses, itemised totals, stock decrement) | ✅ Completed |
+| Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
+| Admin product management (create / edit / delete, admin role only) | ✅ Completed |
+| Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
+| Responsive design with loading, error, empty and 404 states | ✅ Completed |
 
 ---
 
-## ⚠️ Current Development Note
+## 🛠 Tech Stack
 
-During repository management, a **Git credential authentication issue** was encountered, which temporarily affected the development workflow.
-
-The project code is safe and development will continue after resolving the Git account configuration.
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-- ⚛️ React.js
-- 🎨 Tailwind CSS
-- 📘 TypeScript
-
-### Backend
-- ⚡ Next.js API Routes
-- 🗄️ Drizzle ORM
-- 🐘 PostgreSQL
-
-### Services
-- 🔐 Authentication System
-- ☁️ Cloudinary (Image/File Upload)
-- 🔍 Zod Validation
+| Area | Technology |
+|------|------------|
+| Framework | Next.js 15 (App Router) |
+| Language | TypeScript |
+| Frontend | React 19, Tailwind CSS 4 |
+| Database | PostgreSQL with Drizzle ORM |
+| Authentication | JWT (jose) session cookie, bcryptjs password hashing |
+| Validation | Zod |
+| Image Storage | Cloudinary |
+| Tooling | Drizzle Kit (migrations), tsx (seed script) |
 
 ---
 
-## ✨ Planned Features
+## ⚙️ Getting Started
 
-- 👤 User authentication & profile management
-- 🛍️ Product listing and details
-- 🔎 Product search and filtering
-- 🛒 Shopping cart system
-- 📦 Order management
-- 💳 Payment integration
-- ⭐ Product reviews and ratings
-- 📱 Fully responsive design
-- ☁️ Cloud image management
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env` and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection string (local Postgres, Neon, Supabase, Railway, etc.) |
+| `JWT_SECRET` | Long random secret used to sign session cookies |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Optional — only needed for admin image uploads. Without them, the admin form falls back to manual image URLs. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin account created by the seed script (defaults: `admin@example.com` / `admin12345`) |
+
+### 3. Create the database tables
+
+```bash
+npm run db:push        # quick start: push the schema directly
+# or
+npm run db:generate    # generate SQL migrations
+npm run db:migrate     # apply them
+```
+
+### 4. Seed the catalogue and users
+
+```bash
+npm run db:seed
+```
+
+This creates 14 products, sample reviews, an admin user, and a demo customer
+(`demo@example.com` / `demo12345`).
+
+### 5. Run the app
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Useful scripts
+
+| Script | Purpose |
+|--------|---------|
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm run db:studio` | Browse the database in Drizzle Studio |
+
+> **Note:** Pages that read products query PostgreSQL at request time, so the
+> app needs a configured `DATABASE_URL` to show the catalogue. If the database
+> is not reachable yet, the storefront shows friendly setup instructions
+> instead of crashing.
 
 ---
 
 ## 📂 Project Structure
 
-```bash
-e-commerce/
-│
-├── app/
-├── components/
-├── db/
-├── lib/
-├── public/
-└── README.md
+```text
+app/
+  page.tsx                 Home page (hero, categories, featured products)
+  products/                Product listing (filters) and product detail + reviews
+  cart/                    Shopping cart page
+  checkout/                Checkout flow
+  signin/  signup/         Authentication pages
+  orders/                  Order history / order management
+  account/                 Account profile
+  admin/                   Admin product management (admin role only)
+  api/
+    products/              Product list, detail and reviews APIs
+    auth/                  Sign-up, sign-in, sign-out, current-user APIs
+    orders/                Order creation and history APIs
+    admin/products/        Admin product CRUD API
+    upload/                Cloudinary image upload API
+components/                Header, Footer, ProductCard, cart context, forms
+db/
+  schema.ts                Drizzle schema (users, products, orders, order items, reviews)
+  index.ts                 Lazy Drizzle client
+  seed.ts                  Catalogue / user seed script
+lib/
+  auth.ts                  Password hashing, JWT sessions, role guards
+  data.ts                  Product, review and order queries
+  validation.ts            Zod schemas for API input
+  cloudinary.ts            Cloudinary upload helper with fallback
+  products-data.ts         Seed catalogue data
+  format.ts                INR currency and slug helpers
+middleware.ts              Route protection for checkout / orders / account / admin
 ```
 
 ---
 
-## 🔮 Future Improvements
+## 🔐 Demo Accounts (after seeding)
 
-- Performance optimization
-- Advanced product recommendations
-- Admin dashboard
-- Inventory management
-- Analytics integration
-
----
-
-## 👨‍💻 Development
-
-This project is actively being developed and updated regularly.
-
-More features, improvements, and documentation will be added as development progresses.
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@example.com` (or your `ADMIN_EMAIL`) | `admin12345` (or your `ADMIN_PASSWORD`) |
+| Customer | `demo@example.com` | `demo12345` |
 
 ---
 
-⭐ If you like this project, consider giving it a star!
+## 📄 License
+
+Released under the MIT License — see [LICENSE](LICENSE).
+
+## 👨‍💻 Author
+
+**Prince Movaliya** — Full Stack Developer
+GitHub: [@princedev467](https://github.com/princedev467) · Portfolio: [protfoliyo-flame.vercel.app](https://protfoliyo-flame.vercel.app/)
