@@ -29,6 +29,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Checkout flow with shipping details and payment method (card / UPI simulated payment, or cash on delivery) | ✅ Completed |
 | Order management (order history, statuses, itemised totals, stock decrement) | ✅ Completed |
 | Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
+| Wishlist (save products for later, heart toggle on cards & product pages, dedicated wishlist page) | ✅ Completed |
 | Admin product management (create / edit / delete, admin role only) | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
@@ -124,17 +125,19 @@ app/
   checkout/                Checkout flow
   signin/  signup/         Authentication pages
   orders/                  Order history / order management
+  wishlist/                Saved products (wishlist)
   account/                 Account profile
   admin/                   Admin product management (admin role only)
   api/
     products/              Product list, detail and reviews APIs
+    wishlist/              Wishlist APIs (list, add, remove)
     auth/                  Sign-up, sign-in, sign-out, current-user APIs
     orders/                Order creation and history APIs
     admin/products/        Admin product CRUD API
     upload/                Cloudinary image upload API
-components/                Header, Footer, ProductCard, cart context, forms
+components/                Header, Footer, ProductCard, WishlistButton, cart context, forms
 db/
-  schema.ts                Drizzle schema (users, products, orders, order items, reviews)
+  schema.ts                Drizzle schema (users, products, orders, order items, reviews, wishlists)
   index.ts                 Lazy Drizzle client
   seed.ts                  Catalogue / user seed script
 lib/

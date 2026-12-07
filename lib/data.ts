@@ -1,6 +1,13 @@
 import { and, asc, avg, count, desc, eq, gte, ilike, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { products, reviews, orders, orderItems, type Product } from "@/db/schema";
+import {
+  products,
+  reviews,
+  orders,
+  orderItems,
+  wishlists,
+  type Product,
+} from "@/db/schema";
 
 export interface ProductWithRating extends Product {
   averageRating: number;
@@ -124,6 +131,32 @@ export async function getUserOrders(userId: number) {
     result.push({ ...order, items });
   }
   return result;
+}
+
+export async function getWishlist(userId: number): Promise<ProductWithRating[]> {
+  const db = getDb();
+  const rows = await db
+    .select({ product: products })
+    .from(wishlists)
+    .innerJoin(products, eq(wishlists.productId, products.id))
+    .where(eq(wishlists.userId, userId))
+    .orderBy(desc(wishlists.createdAt));
+  return withRatings(rows.map((r) => r.product));
+}
+
+export async function isWishlisted(
+  userId: number,
+  productId: number
+): Promise<boolean> {
+  const db = getDb();
+  const [row] = await db
+    .select({ id: wishlists.id })
+    .from(wishlists)
+    .where(
+      and(eq(wishlists.userId, userId), eq(wishlists.productId, productId))
+    )
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function getCategories(): Promise<string[]> {
