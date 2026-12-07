@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ProductWithRating } from "@/lib/data";
 import { formatINR } from "@/lib/format";
 import AddToCartButton from "./AddToCartButton";
+import WishlistButton from "./WishlistButton";
 
 export function Stars({ rating }: { rating: number }) {
   const full = Math.round(rating);
@@ -14,9 +15,15 @@ export function Stars({ rating }: { rating: number }) {
   );
 }
 
-export default function ProductCard({ product }: { product: ProductWithRating }) {
+export default function ProductCard({
+  product,
+  onWishlistRemoved,
+}: {
+  product: ProductWithRating;
+  onWishlistRemoved?: (productId: number) => void;
+}) {
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
       <Link href={`/products/${product.id}`} className="relative block aspect-[4/3] bg-slate-100">
         <Image
           src={product.imageUrl}
@@ -31,6 +38,9 @@ export default function ProductCard({ product }: { product: ProductWithRating })
           </span>
         )}
       </Link>
+      <div className="absolute right-3 top-3 z-10">
+        <WishlistButton productId={product.id} onRemoved={onWishlistRemoved} />
+      </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
           {product.category}

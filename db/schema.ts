@@ -6,6 +6,7 @@ import {
   boolean,
   timestamp,
   pgEnum,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -70,6 +71,21 @@ export const orderItems = pgTable("order_items", {
   priceInPaise: integer("price_in_paise").notNull(),
 });
 
+export const wishlists = pgTable(
+  "wishlists",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("wishlists_user_product_idx").on(table.userId, table.productId)]
+);
+
 export const reviews = pgTable("reviews", {
   id: serial("id").primaryKey(),
   productId: integer("product_id")
@@ -86,11 +102,13 @@ export const reviews = pgTable("reviews", {
 export const usersRelations = relations(users, ({ many }) => ({
   orders: many(orders),
   reviews: many(reviews),
+  wishlists: many(wishlists),
 }));
 
 export const productsRelations = relations(products, ({ many }) => ({
   reviews: many(reviews),
   orderItems: many(orderItems),
+  wishlists: many(wishlists),
 }));
 
 export const ordersRelations = relations(orders, ({ one, many }) => ({
@@ -102,6 +120,17 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
   order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
   product: one(products, {
     fields: [orderItems.productId],
+    references: [products.id],
+  }),
+}));
+
+export const wishlistsRelations = relations(wishlists, ({ one }) => ({
+  user: one(users, {
+    fields: [wishlists.userId],
+    references: [users.id],
+  }),
+  product: one(products, {
+    fields: [wishlists.productId],
     references: [products.id],
   }),
 }));
@@ -119,3 +148,4 @@ export type Product = typeof products.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
+export type WishlistItem = typeof wishlists.$inferSelect;

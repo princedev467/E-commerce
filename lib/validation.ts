@@ -37,6 +37,10 @@ export const reviewSchema = z.object({
   comment: z.string().min(3, "Review must be at least 3 characters").max(1000),
 });
 
+export const wishlistSchema = z.object({
+  productId: z.coerce.number().int().positive(),
+});
+
 export const orderItemSchema = z.object({
   productId: z.coerce.number().int().positive(),
   quantity: z.coerce.number().int().min(1).max(99),

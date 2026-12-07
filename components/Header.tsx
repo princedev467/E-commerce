@@ -49,6 +49,9 @@ export default function Header() {
           </Link>
           {user ? (
             <>
+              <Link href="/wishlist" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
+                Wishlist
+              </Link>
               <Link href="/orders" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
                 Orders
               </Link>

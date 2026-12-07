@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProductById, getProductReviews, getProducts } from "@/lib/data";
 import { formatINR } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
+import WishlistButton from "@/components/WishlistButton";
 import ProductCard, { Stars } from "@/components/ProductCard";
 import ReviewForm from "@/components/ReviewForm";
 import DbSetupNotice from "@/components/DbSetupNotice";
@@ -74,8 +75,9 @@ export default async function ProductDetailPage({
           <p className={`mt-2 text-sm font-medium ${product.stock > 0 ? "text-emerald-600" : "text-red-600"}`}>
             {product.stock > 0 ? `In stock (${product.stock} available)` : "Out of stock"}
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <AddToCartButton product={product} />
+            <WishlistButton productId={product.id} showLabel />
           </div>
         </div>
       </div>
