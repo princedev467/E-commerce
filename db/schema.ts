@@ -49,6 +49,8 @@ export const orders = pgTable("orders", {
     .references(() => users.id),
   status: orderStatusEnum("status").notNull().default("pending"),
   totalInPaise: integer("total_in_paise").notNull(),
+  couponCode: text("coupon_code"),
+  discountInPaise: integer("discount_in_paise").notNull().default(0),
   paymentMethod: text("payment_method").notNull().default("card"),
   paymentStatus: text("payment_status").notNull().default("paid"),
   shippingName: text("shipping_name").notNull(),
@@ -98,6 +100,33 @@ export const reviews = pgTable("reviews", {
   comment: text("comment").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const couponTypeEnum = pgEnum("coupon_type", ["percent", "flat"]);
+
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: serial("id").primaryKey(),
+    // Uppercase code the shopper types at checkout, e.g. WELCOME10.
+    code: text("code").notNull().unique(),
+    description: text("description").notNull(),
+    // "percent" = discountValue is a percentage (1-100);
+    // "flat" = discountValue is a fixed amount in paise.
+    discountType: couponTypeEnum("discount_type").notNull(),
+    discountValue: integer("discount_value").notNull(),
+    // Minimum order subtotal (paise) before the coupon applies.
+    minOrderInPaise: integer("min_order_in_paise").notNull().default(0),
+    // Cap on the discount (paise); null means no cap.
+    maxDiscountInPaise: integer("max_discount_in_paise"),
+    // Total redemptions allowed; null means unlimited.
+    maxUses: integer("max_uses"),
+    usedCount: integer("used_count").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    expiresAt: timestamp("expires_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("coupons_code_idx").on(table.code)]
+);
 
 export const usersRelations = relations(users, ({ many }) => ({
   orders: many(orders),
@@ -149,3 +178,4 @@ export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
 export type WishlistItem = typeof wishlists.$inferSelect;
+export type Coupon = typeof coupons.$inferSelect;
