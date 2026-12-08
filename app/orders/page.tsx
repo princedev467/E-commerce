@@ -64,7 +64,14 @@ export default async function OrdersPage() {
                 <span className="text-slate-500">
                   Deliver to: {order.shippingName}, {order.shippingCity} - {order.shippingPincode}
                 </span>
-                <span className="font-bold text-slate-900">Total: {formatINR(order.totalInPaise)}</span>
+                <span className="text-right">
+                  {order.discountInPaise > 0 && order.couponCode && (
+                    <span className="mr-3 font-medium text-emerald-700">
+                      Coupon {order.couponCode} · saved {formatINR(order.discountInPaise)}
+                    </span>
+                  )}
+                  <span className="font-bold text-slate-900">Total: {formatINR(order.totalInPaise)}</span>
+                </span>
               </div>
             </li>
           ))}

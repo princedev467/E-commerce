@@ -49,6 +49,14 @@ export const orderItemSchema = z.object({
 export const checkoutSchema = z.object({
   items: z.array(orderItemSchema).min(1, "Cart is empty"),
   paymentMethod: z.enum(["card", "upi", "cod"]).default("card"),
+  // Optional coupon code typed at checkout; re-validated server-side
+  // against the live catalogue before any discount is applied.
+  couponCode: z
+    .string()
+    .trim()
+    .max(40)
+    .optional()
+    .transform((v) => (v ? v.toUpperCase() : undefined)),
   shippingName: z.string().min(2).max(80),
   shippingAddress: z.string().min(8).max(300),
   shippingCity: z.string().min(2).max(60),

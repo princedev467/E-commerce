@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { orders, orderItems, products } from "@/db/schema";
+import { coupons, orders, orderItems, products } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { findUsableCoupon } from "@/lib/coupons";
 import { getUserOrders } from "@/lib/data";
 import { checkoutSchema } from "@/lib/validation";
 
@@ -65,6 +66,20 @@ export async function POST(request: Request) {
       totalInPaise += product.priceInPaise * item.quantity;
     }
 
+    // A coupon is re-validated here against the live catalogue, so the
+    // discount can never be trusted from the client alone.
+    let discountInPaise = 0;
+    let couponCode: string | null = null;
+    if (data.couponCode) {
+      const check = await findUsableCoupon(db, data.couponCode, totalInPaise);
+      if (!check.ok) {
+        return NextResponse.json({ error: check.error }, { status: 400 });
+      }
+      discountInPaise = check.discountInPaise;
+      couponCode = check.coupon.code;
+      totalInPaise -= discountInPaise;
+    }
+
     // COD orders stay "pending"; card/UPI use the built-in simulated payment
     // step and are recorded as paid. Swap this block for a real payment
     // provider (Razorpay/Stripe) in production.
@@ -76,6 +91,8 @@ export async function POST(request: Request) {
         userId: user.id,
         status: isCod ? "pending" : "paid",
         totalInPaise,
+        couponCode,
+        discountInPaise,
         paymentMethod: data.paymentMethod,
         paymentStatus: isCod ? "pending" : "paid",
         shippingName: data.shippingName,
@@ -84,6 +101,13 @@ export async function POST(request: Request) {
         shippingPincode: data.shippingPincode,
       })
       .returning();
+
+    if (couponCode) {
+      await db
+        .update(coupons)
+        .set({ usedCount: sql`${coupons.usedCount} + 1` })
+        .where(eq(coupons.code, couponCode));
+    }
 
     for (const item of data.items) {
       const product = rows.find((r) => r.id === item.productId)!;

@@ -6,9 +6,43 @@
  */
 import bcrypt from "bcryptjs";
 import { getDb } from "./index";
-import { products, users, reviews } from "./schema";
+import { products, users, reviews, coupons } from "./schema";
 import { SEED_PRODUCTS, SEED_REVIEWS } from "../lib/products-data";
 import { eq } from "drizzle-orm";
+
+/** Starter discount codes shoppers can use at checkout. */
+const SEED_COUPONS = [
+  {
+    code: "WELCOME10",
+    description: "10% off your first order (min. order ₹499, max. discount ₹500)",
+    discountType: "percent" as const,
+    discountValue: 10,
+    minOrderInPaise: 49900,
+    maxDiscountInPaise: 50000,
+    maxUses: null,
+    active: true,
+  },
+  {
+    code: "FLAT100",
+    description: "Flat ₹100 off orders over ₹999",
+    discountType: "flat" as const,
+    discountValue: 10000,
+    minOrderInPaise: 99900,
+    maxDiscountInPaise: null,
+    maxUses: null,
+    active: true,
+  },
+  {
+    code: "SAVE20",
+    description: "20% off orders over ₹1,499 (max. discount ₹1,000)",
+    discountType: "percent" as const,
+    discountValue: 20,
+    minOrderInPaise: 149900,
+    maxDiscountInPaise: 100000,
+    maxUses: null,
+    active: true,
+  },
+] as const;
 
 async function main() {
   const db = getDb();
@@ -56,6 +90,23 @@ async function main() {
       .onConflictDoNothing({ target: products.slug });
   }
   console.log(`Seeded ${SEED_PRODUCTS.length} products.`);
+
+  for (const c of SEED_COUPONS) {
+    await db
+      .insert(coupons)
+      .values({
+        code: c.code,
+        description: c.description,
+        discountType: c.discountType,
+        discountValue: c.discountValue,
+        minOrderInPaise: c.minOrderInPaise,
+        maxDiscountInPaise: c.maxDiscountInPaise,
+        maxUses: c.maxUses,
+        active: c.active,
+      })
+      .onConflictDoNothing({ target: coupons.code });
+  }
+  console.log(`Seeded ${SEED_COUPONS.length} coupons (WELCOME10, FLAT100, SAVE20).`);
 
   const [demoUser] = await db
     .select()

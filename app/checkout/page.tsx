@@ -11,6 +11,49 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [orderId, setOrderId] = useState<number | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    description: string;
+    discountInPaise: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  const discountInPaise = appliedCoupon?.discountInPaise ?? 0;
+  const payableInPaise = totalInPaise - discountInPaise;
+
+  async function applyCoupon() {
+    const code = couponInput.trim();
+    if (!code) return;
+    setCouponError(null);
+    setApplyingCoupon(true);
+    try {
+      const res = await fetch(
+        `/api/coupons/validate?code=${encodeURIComponent(code)}&subtotal=${totalInPaise}`
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setCouponError(data.error ?? "Could not apply this coupon");
+        return;
+      }
+      setAppliedCoupon({
+        code: data.coupon.code,
+        description: data.coupon.description,
+        discountInPaise: data.discountInPaise,
+      });
+    } catch {
+      setCouponError("Could not check the coupon. Please try again.");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
+
+  function removeCoupon() {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+  }
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -30,6 +73,7 @@ export default function CheckoutPage() {
     const payload = {
       items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       paymentMethod: String(form.get("paymentMethod")),
+      couponCode: appliedCoupon?.code,
       shippingName: String(form.get("shippingName")),
       shippingAddress: String(form.get("shippingAddress")),
       shippingCity: String(form.get("shippingCity")),
@@ -113,7 +157,7 @@ export default function CheckoutPage() {
         </p>
 
         <button type="submit" disabled={placing} className="mt-6 w-full rounded-lg bg-indigo-600 py-3 font-medium text-white hover:bg-indigo-700 disabled:bg-slate-300">
-          {placing ? "Placing order..." : `Place order · ${formatINR(totalInPaise)}`}
+          {placing ? "Placing order..." : `Place order · ${formatINR(payableInPaise)}`}
         </button>
       </form>
 
@@ -127,8 +171,68 @@ export default function CheckoutPage() {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 font-bold text-slate-900">
-          <span>Total</span><span>{formatINR(totalInPaise)}</span>
+
+        <div className="mt-5 border-t border-slate-200 pt-4">
+          <h3 className="text-sm font-semibold text-slate-800">Coupon code</h3>
+          {appliedCoupon ? (
+            <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-emerald-800">{appliedCoupon.code}</span>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="text-xs font-medium text-emerald-700 underline hover:text-emerald-900"
+                >
+                  Remove
+                </button>
+              </div>
+              <p className="mt-0.5 text-xs text-emerald-700">{appliedCoupon.description}</p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-2 flex gap-2">
+                <input
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      applyCoupon();
+                    }
+                  }}
+                  placeholder="e.g. WELCOME10"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase placeholder:normal-case focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={applyCoupon}
+                  disabled={applyingCoupon || !couponInput.trim()}
+                  className="shrink-0 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:bg-slate-300"
+                >
+                  {applyingCoupon ? "Checking..." : "Apply"}
+                </button>
+              </div>
+              {couponError && <p className="mt-2 text-xs text-red-600">{couponError}</p>}
+              <p className="mt-2 text-xs text-slate-400">
+                Try WELCOME10 for 10% off orders over ₹499, or FLAT100 for ₹100 off orders over ₹999.
+              </p>
+            </>
+          )}
+        </div>
+
+        <div className="mt-4 space-y-1.5 border-t border-slate-200 pt-3 text-sm">
+          <div className="flex justify-between text-slate-600">
+            <span>Subtotal</span><span>{formatINR(totalInPaise)}</span>
+          </div>
+          {appliedCoupon && (
+            <div className="flex justify-between text-emerald-700">
+              <span>Coupon {appliedCoupon.code}</span>
+              <span>− {formatINR(discountInPaise)}</span>
+            </div>
+          )}
+        </div>
+        <div className="mt-3 flex justify-between border-t border-slate-200 pt-3 font-bold text-slate-900">
+          <span>Total</span><span>{formatINR(payableInPaise)}</span>
         </div>
       </aside>
     </div>

@@ -30,6 +30,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Order management (order history, statuses, itemised totals, stock decrement) | ✅ Completed |
 | Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
 | Wishlist (save products for later, heart toggle on cards & product pages, dedicated wishlist page) | ✅ Completed |
+| Coupon / discount codes at checkout (percent & flat codes, minimum order, discount cap, usage limit, expiry; validated server-side and recorded on the order) | ✅ Completed |
 | Admin product management (create / edit / delete, admin role only) | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
@@ -132,18 +133,20 @@ app/
     products/              Product list, detail and reviews APIs
     wishlist/              Wishlist APIs (list, add, remove)
     auth/                  Sign-up, sign-in, sign-out, current-user APIs
+    coupons/               Coupon validation API (code + subtotal check)
     orders/                Order creation and history APIs
     admin/products/        Admin product CRUD API
     upload/                Cloudinary image upload API
 components/                Header, Footer, ProductCard, WishlistButton, cart context, forms
 db/
-  schema.ts                Drizzle schema (users, products, orders, order items, reviews, wishlists)
+  schema.ts                Drizzle schema (users, products, orders, order items, reviews, wishlists, coupons)
   index.ts                 Lazy Drizzle client
-  seed.ts                  Catalogue / user seed script
+  seed.ts                  Catalogue / user / coupon seed script
 lib/
   auth.ts                  Password hashing, JWT sessions, role guards
   data.ts                  Product, review and order queries
   validation.ts            Zod schemas for API input
+  coupons.ts               Coupon lookup, validation and discount maths
   cloudinary.ts            Cloudinary upload helper with fallback
   products-data.ts         Seed catalogue data
   format.ts                INR currency and slug helpers
@@ -158,6 +161,23 @@ middleware.ts              Route protection for checkout / orders / account / ad
 |------|-------|----------|
 | Admin | `admin@example.com` (or your `ADMIN_EMAIL`) | `admin12345` (or your `ADMIN_PASSWORD`) |
 | Customer | `demo@example.com` | `demo12345` |
+
+---
+
+## 🎟️ Discount Codes (after seeding)
+
+Shoppers can enter a code at checkout; it is validated against the cart
+subtotal and re-checked server-side when the order is placed. The code and
+the amount saved are stored on the order and shown in order history.
+
+| Code | Discount | Conditions |
+|------|----------|------------|
+| `WELCOME10` | 10% off | Min. order ₹499, max. discount ₹500 |
+| `FLAT100` | Flat ₹100 off | Min. order ₹999 |
+| `SAVE20` | 20% off | Min. order ₹1,499, max. discount ₹1,000 |
+
+New codes can be added to the `coupons` table (percent or flat, with optional
+minimum order, discount cap, usage limit and expiry).
 
 ---
 
