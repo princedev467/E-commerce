@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "./CartContext";
+import SearchAutocomplete from "./SearchAutocomplete";
 
 interface MeResponse {
   user: { name: string; email: string; role: string } | null;
@@ -38,6 +39,7 @@ export default function Header() {
             <Link href="/admin" className="hover:text-indigo-600">Admin</Link>
           )}
         </nav>
+        <SearchAutocomplete className="mx-auto hidden w-full max-w-md flex-1 lg:block" />
         <div className="ml-auto flex items-center gap-4 text-sm font-medium">
           <Link href="/cart" className="relative text-slate-700 hover:text-indigo-600">
             Cart
