@@ -6,6 +6,8 @@ import { formatINR } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import WishlistButton from "@/components/WishlistButton";
 import ProductCard, { Stars } from "@/components/ProductCard";
+import RecentlyViewed from "@/components/RecentlyViewed";
+import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
 import ReviewForm from "@/components/ReviewForm";
 import DbSetupNotice from "@/components/DbSetupNotice";
 
@@ -40,6 +42,7 @@ export default async function ProductDetailPage({
 
   return (
     <div className="space-y-12">
+      <RecentlyViewedTracker product={product} />
       <Link href="/products" className="text-sm font-medium text-indigo-600 hover:underline">
         ← Back to products
       </Link>
@@ -117,6 +120,8 @@ export default async function ProductDetailPage({
           </div>
         </section>
       )}
+
+      <RecentlyViewed excludeId={product.id} />
     </div>
   );
 }

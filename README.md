@@ -32,6 +32,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
 | Wishlist (save products for later, heart toggle on cards & product pages, dedicated wishlist page) | ✅ Completed |
 | Coupon / discount codes at checkout (percent & flat codes, minimum order, discount cap, usage limit, expiry; validated server-side and recorded on the order) | ✅ Completed |
+| Recently viewed products (last 8 products you opened, shown on the home page and product pages, works without signing in, with a clear-history option) | ✅ Completed |
 | Admin product management (create / edit / delete, admin role only) | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
