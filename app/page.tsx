@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProducts, getCategories } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
+import RecentlyViewed from "@/components/RecentlyViewed";
 import DbSetupNotice from "@/components/DbSetupNotice";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +73,8 @@ export default async function HomePage() {
               </div>
             )}
           </section>
+
+          <RecentlyViewed />
         </>
       )}
     </div>
