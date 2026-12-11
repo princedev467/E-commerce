@@ -44,6 +44,7 @@ export async function POST(request: Request) {
         priceInPaise: Math.round(data.price * 100),
         category: data.category,
         imageUrl: data.imageUrl,
+        galleryImageUrls: data.galleryImageUrls,
         stock: data.stock,
         featured: data.featured,
       })
@@ -83,6 +84,7 @@ export async function PUT(request: Request) {
         priceInPaise: Math.round(data.price * 100),
         category: data.category,
         imageUrl: data.imageUrl,
+        galleryImageUrls: data.galleryImageUrls,
         stock: data.stock,
         featured: data.featured,
         updatedAt: new Date(),

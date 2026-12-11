@@ -28,6 +28,13 @@ export const productInputSchema = z.object({
   price: z.coerce.number().positive("Price must be greater than 0"),
   category: z.string().min(2).max(60),
   imageUrl: z.string().url("Image must be a valid URL"),
+  // Extra product-page gallery images (admin form sends one URL per line,
+  // parsed to an array before submitting).
+  galleryImageUrls: z
+    .array(z.string().url("Gallery images must be valid URLs"))
+    .max(8, "At most 8 gallery images")
+    .optional()
+    .default([]),
   stock: z.coerce.number().int().nonnegative(),
   featured: z.boolean().optional().default(false),
 });

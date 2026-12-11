@@ -6,6 +6,8 @@ export interface SeedProduct {
   price: number;
   category: string;
   imageUrl: string;
+  /** Extra gallery views; derived from imageUrl when omitted (see below). */
+  galleryImageUrls?: string[];
   stock: number;
   featured: boolean;
 }
@@ -197,3 +199,31 @@ export const SEED_REVIEWS: { productSlug: string; rating: number; comment: strin
   { productSlug: "aromabrew-pour-over-coffee-set", rating: 5, comment: "My morning coffee tastes noticeably better. The kettle pours very precisely." },
   { productSlug: "flexpro-adjustable-dumbbell-24kg", rating: 5, comment: "Replaced a full rack of dumbbells. Weight switching is quick and solid." },
 ];
+
+/**
+ * Gallery views for a seed product: the main image plus two detail crops.
+ * Unsplash (imgix) URLs support crop parameters, so the extra views are
+ * genuine closer/different crops of the same photo rather than other
+ * products' pictures. Non-Unsplash images return just the main image.
+ */
+export function seedGalleryImageUrls(product: SeedProduct): string[] {
+  if (product.galleryImageUrls?.length) return product.galleryImageUrls;
+  try {
+    const url = new URL(product.imageUrl);
+    if (url.hostname !== "images.unsplash.com") return [];
+    const crop = (params: Record<string, string>) => {
+      const u = new URL(product.imageUrl);
+      u.searchParams.set("w", "1200");
+      u.searchParams.set("fit", "crop");
+      for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+      return u.toString();
+    };
+    return [
+      crop({ h: "1200", crop: "entropy" }),
+      crop({ h: "900", crop: "top" }),
+      crop({ h: "900", crop: "bottom" }),
+    ];
+  } catch {
+    return [];
+  }
+}
