@@ -11,6 +11,7 @@ const emptyForm = {
   price: "",
   category: "Electronics",
   imageUrl: "",
+  galleryImageUrls: "",
   stock: "10",
   featured: false,
 };
@@ -37,6 +38,7 @@ export default function AdminProductManager({ products }: { products: Product[] 
       price: String(product.priceInPaise / 100),
       category: product.category,
       imageUrl: product.imageUrl,
+      galleryImageUrls: (product.galleryImageUrls ?? []).join("\n"),
       stock: String(product.stock),
       featured: product.featured,
     });
@@ -84,6 +86,10 @@ export default function AdminProductManager({ products }: { products: Product[] 
       price: Number(form.price),
       category: form.category,
       imageUrl: form.imageUrl,
+      galleryImageUrls: form.galleryImageUrls
+        .split("\n")
+        .map((url) => url.trim())
+        .filter(Boolean),
       stock: Number(form.stock),
       featured: form.featured,
     };
@@ -134,6 +140,7 @@ export default function AdminProductManager({ products }: { products: Product[] 
           <input value={form.price} onChange={(e) => set("price", e.target.value)} required type="number" min="1" step="0.01" placeholder="Price in ₹" className={inputClass} />
           <input value={form.stock} onChange={(e) => set("stock", e.target.value)} required type="number" min="0" placeholder="Stock" className={inputClass} />
           <input value={form.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} required type="url" placeholder="Image URL" className={`${inputClass} sm:col-span-2`} />
+          <textarea value={form.galleryImageUrls} onChange={(e) => set("galleryImageUrls", e.target.value)} rows={3} placeholder="Gallery image URLs (optional, one per line, up to 8) — extra views shown on the product page" className={`${inputClass} sm:col-span-2`} />
           <div className="sm:col-span-2">
             <label className="text-sm text-slate-600">
               Or upload an image (Cloudinary):{" "}

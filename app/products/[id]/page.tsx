@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductById, getProductReviews, getProducts } from "@/lib/data";
@@ -8,6 +7,8 @@ import WishlistButton from "@/components/WishlistButton";
 import ProductCard, { Stars } from "@/components/ProductCard";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
+import ProductImageGallery from "@/components/ProductImageGallery";
+import { getProductGalleryImages } from "@/lib/product-gallery";
 import ReviewForm from "@/components/ReviewForm";
 import DbSetupNotice from "@/components/DbSetupNotice";
 
@@ -48,16 +49,10 @@ export default async function ProductDetailPage({
       </Link>
 
       <div className="grid gap-10 md:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-3xl bg-slate-100">
-          <Image
-            src={product.imageUrl}
-            alt={product.name}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
-            priority
-          />
-        </div>
+        <ProductImageGallery
+          images={getProductGalleryImages(product)}
+          name={product.name}
+        />
         <div>
           <span className="text-sm font-semibold uppercase tracking-wide text-indigo-600">
             {product.category}

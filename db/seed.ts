@@ -7,7 +7,7 @@
 import bcrypt from "bcryptjs";
 import { getDb } from "./index";
 import { products, users, reviews, coupons } from "./schema";
-import { SEED_PRODUCTS, SEED_REVIEWS } from "../lib/products-data";
+import { SEED_PRODUCTS, SEED_REVIEWS, seedGalleryImageUrls } from "../lib/products-data";
 import { eq } from "drizzle-orm";
 
 /** Starter discount codes shoppers can use at checkout. */
@@ -84,10 +84,16 @@ async function main() {
         priceInPaise: Math.round(p.price * 100),
         category: p.category,
         imageUrl: p.imageUrl,
+        galleryImageUrls: seedGalleryImageUrls(p),
         stock: p.stock,
         featured: p.featured,
       })
-      .onConflictDoNothing({ target: products.slug });
+      .onConflictDoUpdate({
+        target: products.slug,
+        // Backfill gallery views for products seeded before the gallery
+        // existed, without overwriting other admin edits.
+        set: { galleryImageUrls: seedGalleryImageUrls(p) },
+      });
   }
   console.log(`Seeded ${SEED_PRODUCTS.length} products.`);
 

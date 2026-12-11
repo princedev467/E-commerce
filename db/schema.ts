@@ -8,7 +8,7 @@ import {
   pgEnum,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 
 export const roleEnum = pgEnum("role", ["user", "admin"]);
 export const orderStatusEnum = pgEnum("order_status", [
@@ -36,6 +36,13 @@ export const products = pgTable("products", {
   priceInPaise: integer("price_in_paise").notNull(),
   category: text("category").notNull(),
   imageUrl: text("image_url").notNull(),
+  // Extra gallery views for the product page (main imageUrl stays the
+  // catalogue/card image). Empty means the gallery shows imageUrl only
+  // (plus derived detail crops for Unsplash images - see lib/product-gallery).
+  galleryImageUrls: text("gallery_image_urls")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   stock: integer("stock").notNull().default(0),
   featured: boolean("featured").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
