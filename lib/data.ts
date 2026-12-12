@@ -6,6 +6,8 @@ import {
   orders,
   orderItems,
   wishlists,
+  users,
+  coupons,
   type Product,
 } from "@/db/schema";
 
@@ -166,4 +168,94 @@ export async function getCategories(): Promise<string[]> {
     .from(products)
     .orderBy(asc(products.category));
   return rows.map((r) => r.category);
+}
+
+/** Buyer panel: purchase orders plus wishlist size, all from the database. */
+export async function getBuyerOverview(userId: number) {
+  const db = getDb();
+  const [ordersList, wishlistRows] = await Promise.all([
+    getUserOrders(userId),
+    db
+      .select({ total: count(wishlists.id) })
+      .from(wishlists)
+      .where(eq(wishlists.userId, userId)),
+  ]);
+  const spentInPaise = ordersList
+    .filter((o) => o.status !== "cancelled")
+    .reduce((sum, o) => sum + o.totalInPaise, 0);
+  return {
+    orders: ordersList,
+    orderCount: ordersList.length,
+    spentInPaise,
+    wishlistCount: wishlistRows[0]?.total ?? 0,
+  };
+}
+
+/**
+ * Seller panel: the seller's own products and the sales of those products.
+ * Revenue/units exclude cancelled orders; one joined query, aggregated here.
+ */
+export async function getSellerDashboard(sellerId: number) {
+  const db = getDb();
+  const [ownProducts, sales] = await Promise.all([
+    db
+      .select()
+      .from(products)
+      .where(eq(products.sellerId, sellerId))
+      .orderBy(desc(products.createdAt)),
+    db
+      .select({
+        orderId: orders.id,
+        status: orders.status,
+        createdAt: orders.createdAt,
+        buyerName: orders.shippingName,
+        productName: orderItems.productName,
+        quantity: orderItems.quantity,
+        priceInPaise: orderItems.priceInPaise,
+      })
+      .from(orderItems)
+      .innerJoin(products, eq(orderItems.productId, products.id))
+      .innerJoin(orders, eq(orderItems.orderId, orders.id))
+      .where(eq(products.sellerId, sellerId))
+      .orderBy(desc(orders.createdAt)),
+  ]);
+  const liveSales = sales.filter((s) => s.status !== "cancelled");
+  return {
+    products: ownProducts,
+    sales,
+    revenueInPaise: liveSales.reduce((sum, s) => sum + s.priceInPaise * s.quantity, 0),
+    unitsSold: liveSales.reduce((sum, s) => sum + s.quantity, 0),
+    salesOrderCount: new Set(liveSales.map((s) => s.orderId)).size,
+    stockUnits: ownProducts.reduce((sum, p) => sum + p.stock, 0),
+    lowStockCount: ownProducts.filter((p) => p.stock <= 5).length,
+  };
+}
+
+/** Admin panel overview: store-wide counts by role, catalogue and revenue. */
+export async function getAdminOverview() {
+  const db = getDb();
+  const [userRows, productRows, orderRows, couponRows] = await Promise.all([
+    db.select({ role: users.role, total: count(users.id) }).from(users).groupBy(users.role),
+    db.select({ total: count(products.id) }).from(products),
+    db
+      .select({
+        total: count(orders.id),
+        revenue: sql<number>`coalesce(sum(case when ${orders.status} <> 'cancelled' then ${orders.totalInPaise} else 0 end), 0)`,
+      })
+      .from(orders),
+    db.select({ total: count(coupons.id) }).from(coupons),
+  ]);
+  const byRole = { buyer: 0, seller: 0, admin: 0 };
+  for (const row of userRows) {
+    if (row.role === "seller") byRole.seller += row.total;
+    else if (row.role === "admin") byRole.admin += row.total;
+    else byRole.buyer += row.total;
+  }
+  return {
+    usersByRole: byRole,
+    productCount: productRows[0]?.total ?? 0,
+    orderCount: orderRows[0]?.total ?? 0,
+    revenueInPaise: Number(orderRows[0]?.revenue ?? 0),
+    couponCount: couponRows[0]?.total ?? 0,
+  };
 }

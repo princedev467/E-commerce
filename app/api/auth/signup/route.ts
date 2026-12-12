@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
-import { createSession, hashPassword } from "@/lib/auth";
+import { createSession, hashPassword, publicUser } from "@/lib/auth";
+import { toDbRole } from "@/lib/roles";
 import { signupSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  const { name, email, password } = parsed.data;
+  const { name, email, password, accountType } = parsed.data;
   try {
     const db = getDb();
     const [existing] = await db
@@ -31,11 +32,11 @@ export async function POST(request: Request) {
     const passwordHash = await hashPassword(password);
     const [user] = await db
       .insert(users)
-      .values({ name, email: email.toLowerCase(), passwordHash, role: "user" })
+      .values({ name, email: email.toLowerCase(), passwordHash, role: toDbRole(accountType) })
       .returning();
     await createSession(user);
     return NextResponse.json(
-      { user: { id: user.id, name: user.name, email: user.email, role: user.role } },
+      { user: publicUser(user) },
       { status: 201 }
     );
   } catch (error) {

@@ -1,7 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { normalizeRole, panelPathForRole, requiredRoleForPath } from "@/lib/roles";
 
-const PROTECTED_PREFIXES = ["/checkout", "/orders", "/account", "/admin", "/wishlist"];
+const PROTECTED_PREFIXES = [
+  "/checkout",
+  "/orders",
+  "/account",
+  "/admin",
+  "/seller",
+  "/buyer",
+  "/wishlist",
+];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -14,11 +23,12 @@ export async function middleware(request: NextRequest) {
     ? new TextEncoder().encode(process.env.JWT_SECRET)
     : null;
 
-  let role: string | null = null;
+  let role: ReturnType<typeof normalizeRole> | null = null;
   if (token && secret) {
     try {
       const { payload } = await jwtVerify(token, secret);
-      role = typeof payload.role === "string" ? payload.role : "user";
+      // Legacy sessions carry role "user", which normalises to buyer.
+      role = normalizeRole(payload.role);
     } catch {
       role = null;
     }
@@ -31,9 +41,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (pathname.startsWith("/admin") && role !== "admin") {
+  // Each panel (and the buyer-only shopping pages) belongs to one role;
+  // anyone else lands on their own panel instead of a dead end.
+  const required = requiredRoleForPath(pathname);
+  if (required && role !== required) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = panelPathForRole(role);
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
@@ -41,5 +55,13 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/checkout/:path*", "/orders/:path*", "/account/:path*", "/admin/:path*", "/wishlist/:path*"],
+  matcher: [
+    "/checkout/:path*",
+    "/orders/:path*",
+    "/account/:path*",
+    "/admin/:path*",
+    "/seller/:path*",
+    "/buyer/:path*",
+    "/wishlist/:path*",
+  ],
 };

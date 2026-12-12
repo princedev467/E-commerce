@@ -26,7 +26,8 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Search autocomplete / suggestions in the site header (live product suggestions with thumbnail, price, rating and matching categories, debounced, with keyboard navigation and a "see all results" link) | ✅ Completed |
 | Shopping cart (add / remove / quantity, totals, persisted in localStorage) | ✅ Completed |
 | User authentication (sign-up / sign-in, bcrypt-hashed passwords, JWT session cookie) | ✅ Completed |
-| Protected routes (checkout, orders, account, admin) via middleware | ✅ Completed |
+| Role system with three panels — buyer (`/buyer`: orders, wishlist, spending), seller (`/seller`: own products, stock, sales orders and revenue) and admin (`/admin`: store overview and product management); account type (buyer/seller) chosen at sign-up, admin is never self-service, role-based access control in middleware and API routes, products carry an owning seller | ✅ Completed |
+| Protected routes (checkout, orders, wishlist, account and the buyer/seller/admin panels) via middleware, with wrong-role visits redirected to the visitor's own panel | ✅ Completed |
 | Checkout flow with shipping details and payment method (card / UPI simulated payment, or cash on delivery) | ✅ Completed |
 | Order management (order history, statuses, itemised totals, stock decrement) | ✅ Completed |
 | Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
@@ -93,8 +94,9 @@ npm run db:migrate     # apply them
 npm run db:seed
 ```
 
-This creates 14 products, sample reviews, an admin user, and a demo customer
-(`demo@example.com` / `demo12345`).
+This creates 14 products (owned by the demo seller), sample reviews, an admin
+user, a demo buyer (`demo@example.com` / `demo12345`) and a demo seller
+(`seller@example.com` / `seller12345`).
 
 ### 5. Run the app
 
@@ -164,7 +166,8 @@ middleware.ts              Route protection for checkout / orders / account / ad
 | Role | Email | Password |
 |------|-------|----------|
 | Admin | `admin@example.com` (or your `ADMIN_EMAIL`) | `admin12345` (or your `ADMIN_PASSWORD`) |
-| Customer | `demo@example.com` | `demo12345` |
+| Buyer | `demo@example.com` | `demo12345` |
+| Seller | `seller@example.com` | `seller12345` |
 
 ---
 

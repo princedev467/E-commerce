@@ -2,7 +2,8 @@
  * Seed script - run with:  npm run db:seed
  * Requires DATABASE_URL in .env (tsx reads it via --env-file flag in the
  * package.json script environment, or export it in your shell).
- * Creates the admin user, a demo customer and the product catalogue.
+ * Creates the admin, demo buyer and demo seller accounts and the product
+ * catalogue (seed products are assigned to the demo seller).
  */
 import bcrypt from "bcryptjs";
 import { getDb } from "./index";
@@ -59,20 +60,33 @@ async function main() {
       passwordHash: adminHash,
       role: "admin",
     })
-    .onConflictDoNothing({ target: users.email });
+    .onConflictDoUpdate({ target: users.email, set: { role: "admin" } });
   console.log(`Admin user ready: ${adminEmail}`);
 
   const demoHash = await bcrypt.hash("demo12345", 10);
   await db
     .insert(users)
     .values({
-      name: "Demo Customer",
+      name: "Demo Buyer",
       email: "demo@example.com",
       passwordHash: demoHash,
       role: "user",
     })
-    .onConflictDoNothing({ target: users.email });
-  console.log("Demo customer ready: demo@example.com / demo12345");
+    .onConflictDoUpdate({ target: users.email, set: { role: "user" } });
+  console.log("Demo buyer ready: demo@example.com / demo12345");
+
+  const sellerHash = await bcrypt.hash("seller12345", 10);
+  const [seller] = await db
+    .insert(users)
+    .values({
+      name: "Demo Seller",
+      email: "seller@example.com",
+      passwordHash: sellerHash,
+      role: "seller",
+    })
+    .onConflictDoUpdate({ target: users.email, set: { role: "seller" } })
+    .returning();
+  console.log("Demo seller ready: seller@example.com / seller12345");
 
   for (const p of SEED_PRODUCTS) {
     await db
@@ -87,12 +101,13 @@ async function main() {
         galleryImageUrls: seedGalleryImageUrls(p),
         stock: p.stock,
         featured: p.featured,
+        sellerId: seller.id,
       })
       .onConflictDoUpdate({
         target: products.slug,
-        // Backfill gallery views for products seeded before the gallery
-        // existed, without overwriting other admin edits.
-        set: { galleryImageUrls: seedGalleryImageUrls(p) },
+        // Backfill gallery views and seller ownership for products seeded
+        // before those features existed, without overwriting other edits.
+        set: { galleryImageUrls: seedGalleryImageUrls(p), sellerId: seller.id },
       });
   }
   console.log(`Seeded ${SEED_PRODUCTS.length} products.`);

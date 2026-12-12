@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
-import { createSession, verifyPassword } from "@/lib/auth";
+import { createSession, publicUser, verifyPassword } from "@/lib/auth";
 import { signinSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     }
     await createSession(user);
     return NextResponse.json({
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      user: publicUser(user),
     });
   } catch (error) {
     console.error("Signin failed:", error);
