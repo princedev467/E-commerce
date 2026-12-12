@@ -10,7 +10,9 @@ import {
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 
-export const roleEnum = pgEnum("role", ["user", "admin"]);
+// "user" is the stored value for buyers (see lib/roles.ts); "seller" was
+// added for the three-panel role system. Admin is never self-service.
+export const roleEnum = pgEnum("role", ["user", "seller", "admin"]);
 export const orderStatusEnum = pgEnum("order_status", [
   "pending",
   "paid",
@@ -44,6 +46,10 @@ export const products = pgTable("products", {
     .notNull()
     .default(sql`'{}'::text[]`),
   stock: integer("stock").notNull().default(0),
+  // Owning seller; null means a store product managed by the admin.
+  sellerId: integer("seller_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   featured: boolean("featured").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -139,9 +145,11 @@ export const usersRelations = relations(users, ({ many }) => ({
   orders: many(orders),
   reviews: many(reviews),
   wishlists: many(wishlists),
+  products: many(products),
 }));
 
-export const productsRelations = relations(products, ({ many }) => ({
+export const productsRelations = relations(products, ({ one, many }) => ({
+  seller: one(users, { fields: [products.sellerId], references: [users.id] }),
   reviews: many(reviews),
   orderItems: many(orderItems),
   wishlists: many(wishlists),

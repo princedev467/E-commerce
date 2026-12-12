@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { panelPathForRole, ROLE_DESCRIPTIONS, ROLE_LABELS, SIGNUP_ROLES, normalizeRole } from "@/lib/roles";
 
 export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +18,10 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
       email: String(form.get("email")),
       password: String(form.get("password")),
     };
-    if (isSignup) payload.name = String(form.get("name"));
+    if (isSignup) {
+      payload.name = String(form.get("name"));
+      payload.accountType = String(form.get("accountType") ?? "buyer");
+    }
 
     const res = await fetch(`/api/auth/${isSignup ? "signup" : "signin"}`, {
       method: "POST",
@@ -30,8 +34,10 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
       setError(data.error ?? "Something went wrong. Please try again.");
       return;
     }
-    const next = new URLSearchParams(window.location.search).get("next") ?? "/";
-    window.location.href = next;
+    const data = await res.json().catch(() => ({}));
+    const next = new URLSearchParams(window.location.search).get("next");
+    // Land each role on its own panel unless a specific page was requested.
+    window.location.href = next ?? panelPathForRole(normalizeRole(data.user?.role));
   }
 
   const inputClass =
@@ -44,10 +50,26 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
           {isSignup ? "Create your account" : "Welcome back"}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          {isSignup ? "Sign up to shop, review products and track orders." : "Sign in to continue shopping."}
+          {isSignup ? "Choose a buyer or seller account to get started." : "Sign in to open your buyer, seller or admin panel."}
         </p>
         {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <div className="mt-6 space-y-4">
+          {isSignup && (
+            <fieldset>
+              <legend className="text-sm font-medium text-slate-700">Account type</legend>
+              <div className="mt-2 grid grid-cols-2 gap-3">
+                {SIGNUP_ROLES.map((role) => (
+                  <label key={role} className="cursor-pointer rounded-xl border border-slate-300 p-3 has-checked:border-indigo-600 has-checked:bg-indigo-50">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                      <input type="radio" name="accountType" value={role} defaultChecked={role === "buyer"} className="accent-indigo-600" />
+                      {ROLE_LABELS[role]}
+                    </span>
+                    <span className="mt-1 block text-xs text-slate-500">{ROLE_DESCRIPTIONS[role]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {isSignup && (
             <div>
               <label htmlFor="name" className="text-sm font-medium text-slate-700">Full name</label>
@@ -75,7 +97,7 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
         </p>
         {!isSignup && (
           <p className="mt-3 text-center text-xs text-slate-400">
-            Demo account after seeding: demo@example.com / demo12345
+            Demo accounts after seeding: buyer demo@example.com / demo12345 · seller seller@example.com / seller12345
           </p>
         )}
       </form>

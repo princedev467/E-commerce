@@ -2,25 +2,15 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products } from "@/db/schema";
-import { requireAdmin } from "@/lib/auth";
+import { authErrorResponse, requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { productInputSchema } from "@/lib/validation";
-
-function authErrorResponse(error: unknown) {
-  if (error instanceof Error && error.message === "UNAUTHORIZED") {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  }
-  if (error instanceof Error && error.message === "FORBIDDEN") {
-    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
-  }
-  return null;
-}
 
 export async function POST(request: Request) {
   try {
     await requireAdmin();
   } catch (error) {
-    const res = authErrorResponse(error);
+    const res = authErrorResponse(error, ["admin"]);
     if (res) return res;
     throw error;
   }
@@ -60,7 +50,7 @@ export async function PUT(request: Request) {
   try {
     await requireAdmin();
   } catch (error) {
-    const res = authErrorResponse(error);
+    const res = authErrorResponse(error, ["admin"]);
     if (res) return res;
     throw error;
   }
@@ -105,7 +95,7 @@ export async function DELETE(request: Request) {
   try {
     await requireAdmin();
   } catch (error) {
-    const res = authErrorResponse(error);
+    const res = authErrorResponse(error, ["admin"]);
     if (res) return res;
     throw error;
   }

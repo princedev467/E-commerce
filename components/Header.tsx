@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "./CartContext";
 import SearchAutocomplete from "./SearchAutocomplete";
+import { normalizeRole, panelPathForRole, ROLE_LABELS } from "@/lib/roles";
 
 interface MeResponse {
   user: { name: string; email: string; role: string } | null;
@@ -35,8 +36,10 @@ export default function Header() {
           <Link href="/products" className="hover:text-indigo-600">Products</Link>
           <Link href="/products?category=Electronics" className="hover:text-indigo-600">Electronics</Link>
           <Link href="/products?category=Fashion" className="hover:text-indigo-600">Fashion</Link>
-          {user?.role === "admin" && (
-            <Link href="/admin" className="hover:text-indigo-600">Admin</Link>
+          {user && (
+            <Link href={panelPathForRole(normalizeRole(user.role))} className="hover:text-indigo-600">
+              {ROLE_LABELS[normalizeRole(user.role)]} panel
+            </Link>
           )}
         </nav>
         <SearchAutocomplete className="mx-auto hidden w-full max-w-md flex-1 lg:block" />
@@ -51,12 +54,16 @@ export default function Header() {
           </Link>
           {user ? (
             <>
-              <Link href="/wishlist" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
-                Wishlist
-              </Link>
-              <Link href="/orders" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
-                Orders
-              </Link>
+              {normalizeRole(user.role) === "buyer" && (
+                <>
+                  <Link href="/wishlist" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
+                    Wishlist
+                  </Link>
+                  <Link href="/orders" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
+                    Orders
+                  </Link>
+                </>
+              )}
               <Link href="/account" className="hidden text-slate-700 hover:text-indigo-600 sm:block">
                 {user.name.split(" ")[0]}
               </Link>

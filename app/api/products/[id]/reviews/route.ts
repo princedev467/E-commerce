@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products, reviews } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizeRole } from "@/lib/roles";
 import { getProductReviews } from "@/lib/data";
 import { reviewSchema } from "@/lib/validation";
 
@@ -38,6 +39,12 @@ export async function POST(
     return NextResponse.json(
       { error: "Sign in to write a review" },
       { status: 401 }
+    );
+  }
+  if (normalizeRole(user.role) !== "buyer") {
+    return NextResponse.json(
+      { error: "Only buyer accounts can write reviews" },
+      { status: 403 }
     );
   }
 

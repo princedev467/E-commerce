@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products, wishlists } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizeRole } from "@/lib/roles";
 import { getWishlist, isWishlisted } from "@/lib/data";
 import { wishlistSchema } from "@/lib/validation";
 
@@ -39,6 +40,9 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Sign in to save products" }, { status: 401 });
+  }
+  if (normalizeRole(user.role) !== "buyer") {
+    return NextResponse.json({ error: "Only buyer accounts have a wishlist" }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);

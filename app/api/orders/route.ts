@@ -3,6 +3,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { coupons, orders, orderItems, products } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizeRole } from "@/lib/roles";
 import { findUsableCoupon } from "@/lib/coupons";
 import { getUserOrders } from "@/lib/data";
 import { checkoutSchema } from "@/lib/validation";
@@ -27,6 +28,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Sign in to place an order" },
       { status: 401 }
+    );
+  }
+
+  if (normalizeRole(user.role) !== "buyer") {
+    return NextResponse.json(
+      { error: "Only buyer accounts can place orders" },
+      { status: 403 }
     );
   }
 

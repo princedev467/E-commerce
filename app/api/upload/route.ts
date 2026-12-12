@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
+import { authErrorResponse, requireRole } from "@/lib/auth";
 import { isCloudinaryConfigured, uploadImageBuffer } from "@/lib/cloudinary";
 
 /**
- * Product image upload (admin only).
+ * Product image upload (seller or admin).
  * With Cloudinary configured the file is uploaded and its secure URL is
  * returned. Fallback: when the CLOUDINARY_* env vars are absent the route
  * returns 503 with guidance, and the admin form falls back to accepting a
@@ -11,12 +11,11 @@ import { isCloudinaryConfigured, uploadImageBuffer } from "@/lib/cloudinary";
  */
 export async function POST(request: Request) {
   try {
-    await requireAdmin();
-  } catch {
-    return NextResponse.json(
-      { error: "Admin sign-in required to upload images" },
-      { status: 401 }
-    );
+    await requireRole("seller", "admin");
+  } catch (error) {
+    const res = authErrorResponse(error, ["seller", "admin"]);
+    if (res) return res;
+    throw error;
   }
 
   if (!isCloudinaryConfigured()) {
