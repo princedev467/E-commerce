@@ -8,6 +8,7 @@ import {
   readRecentlyViewed,
 } from "@/lib/recently-viewed";
 import ProductCard from "./ProductCard";
+import { PRODUCT_GRID_CLASS } from "./ProductGrid";
 
 /**
  * "Recently viewed" rail. Reads the browser's view history after mount
@@ -59,7 +60,7 @@ export default function RecentlyViewed({
           Clear history
         </button>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={PRODUCT_GRID_CLASS}>
         {visible.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
