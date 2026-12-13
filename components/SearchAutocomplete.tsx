@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { SearchIcon, XIcon } from "./icons";
 import { formatINR } from "@/lib/format";
 
 interface Suggestion {
@@ -132,17 +133,13 @@ export default function SearchAutocomplete({ className = "" }: { className?: str
     }
   }
 
-  const listboxId = "search-suggestions";
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const listboxId = `search-suggestions-${uid}`;
 
   return (
     <div ref={wrapperRef} className={`relative ${className}`}>
       <div className="relative">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-        >
-          🔍
-        </span>
+<SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
         <input
           type="search"
           value={query}
@@ -160,12 +157,12 @@ export default function SearchAutocomplete({ className = "" }: { className?: str
           aria-controls={listboxId}
           aria-activedescendant={
             activeIndex >= 0 && activeIndex < suggestions.length
-              ? `suggestion-${suggestions[activeIndex].id}`
+              ? `suggestion-${uid}-${suggestions[activeIndex].id}`
               : undefined
           }
           role="combobox"
           autoComplete="off"
-          className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-10 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
         />
         {query && (
           <button
@@ -175,9 +172,9 @@ export default function SearchAutocomplete({ className = "" }: { className?: str
               setQuery("");
               setOpen(false);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
-            ✕
+            <XIcon className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -215,7 +212,7 @@ export default function SearchAutocomplete({ className = "" }: { className?: str
           {suggestions.map((suggestion, index) => (
             <Link
               key={suggestion.id}
-              id={`suggestion-${suggestion.id}`}
+              id={`suggestion-${uid}-${suggestion.id}`}
               href={`/products/${suggestion.id}`}
               role="option"
               aria-selected={index === activeIndex}

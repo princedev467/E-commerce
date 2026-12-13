@@ -37,6 +37,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Recently viewed products (last 8 products you opened, shown on the home page and product pages, works without signing in, with a clear-history option) | ✅ Completed |
 | Admin product management (create / edit / delete, admin role only) | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
+| Header, logo, loader & profile UI — ShopSphere logo (header, footer, loader and favicon share one mark), two-row sticky header (logo, search with icon, cart/wishlist icons with live count badges, profile dropdown with account/orders/wishlist/role-panel/settings/logout; menu row with Home, All Products and database-driven categories), branded loading UI with product-grid skeletons, horizontal filter bar on All Products (no left sidebar), compact product cards 4–5 per row on desktop | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
 
 ---

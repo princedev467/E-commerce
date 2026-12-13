@@ -3,11 +3,11 @@ import "./globals.css";
 import { CartProvider } from "@/components/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { STORE } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: "ShopSphere - Full-Stack E-Commerce",
-  description:
-    "A full-stack e-commerce application built with Next.js, TypeScript, Drizzle ORM, PostgreSQL and Cloudinary.",
+  title: `${STORE.name} - Full-Stack E-Commerce`,
+  description: STORE.description,
 };
 
 export default function RootLayout({

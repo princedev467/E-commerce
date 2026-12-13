@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ProductWithRating } from "@/lib/data";
 import ProductCard from "./ProductCard";
+import { PRODUCT_GRID_CLASS } from "./ProductGrid";
 
 export default function WishlistList({ items }: { items: ProductWithRating[] }) {
   const [visible, setVisible] = useState(items);
@@ -23,7 +24,7 @@ export default function WishlistList({ items }: { items: ProductWithRating[] }) 
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={PRODUCT_GRID_CLASS}>
       {visible.map((product) => (
         <ProductCard
           key={product.id}

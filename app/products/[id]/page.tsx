@@ -5,6 +5,7 @@ import { formatINR } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import WishlistButton from "@/components/WishlistButton";
 import ProductCard, { Stars } from "@/components/ProductCard";
+import { PRODUCT_GRID_CLASS } from "@/components/ProductGrid";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
 import ProductImageGallery from "@/components/ProductImageGallery";
@@ -108,7 +109,7 @@ export default async function ProductDetailPage({
       {related.length > 0 && (
         <section>
           <h2 className="mb-5 text-xl font-bold text-slate-900">Related products</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={PRODUCT_GRID_CLASS}>
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProducts, getCategories } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
+import { PRODUCT_GRID_CLASS } from "@/components/ProductGrid";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import DbSetupNotice from "@/components/DbSetupNotice";
 
@@ -66,7 +67,7 @@ export default async function HomePage() {
                 No featured products yet. Run <code>npm run db:seed</code> to load the catalogue.
               </p>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={PRODUCT_GRID_CLASS}>
                 {featured.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

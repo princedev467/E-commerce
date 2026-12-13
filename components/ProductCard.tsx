@@ -29,33 +29,33 @@ export default function ProductCard({
           src={product.imageUrl}
           alt={product.name}
           fill
-          sizes="(max-width: 768px) 100vw, 33vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           className="object-cover transition duration-300 group-hover:scale-105"
         />
         {product.stock === 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">
             Out of stock
           </span>
         )}
       </Link>
-      <div className="absolute right-3 top-3 z-10">
+      <div className="absolute right-2 top-2 z-10">
         <WishlistButton productId={product.id} onRemoved={onWishlistRemoved} />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">
           {product.category}
         </span>
-        <Link href={`/products/${product.id}`} className="font-semibold leading-snug text-slate-900 hover:text-indigo-700">
+        <Link href={`/products/${product.id}`} className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 hover:text-indigo-700">
           {product.name}
         </Link>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-1.5 text-xs">
           <Stars rating={product.averageRating} />
           <span className="text-slate-500">
             {product.averageRating > 0 ? product.averageRating.toFixed(1) : "New"} ({product.reviewCount})
           </span>
         </div>
-        <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="text-lg font-bold text-slate-900">{formatINR(product.priceInPaise)}</span>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+          <span className="text-base font-bold text-slate-900">{formatINR(product.priceInPaise)}</span>
           <AddToCartButton product={product} compact />
         </div>
       </div>
