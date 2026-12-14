@@ -3,7 +3,7 @@ import { getDb } from "@/db";
 import { products } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
-import { getAdminOverview } from "@/lib/data";
+import { getAdminOverview, getCategories } from "@/lib/data";
 import { formatINR } from "@/lib/format";
 import AdminProductManager from "@/components/AdminProductManager";
 import { PanelHeader, PanelLink, StatCard } from "@/components/Panel";
@@ -16,9 +16,10 @@ export default async function AdminPage() {
   if (normalizeRole(user.role) !== "admin") redirect("/");
 
   const db = getDb();
-  const [allProducts, overview] = await Promise.all([
+  const [allProducts, overview, categories] = await Promise.all([
     db.select().from(products).orderBy(products.id),
     getAdminOverview(),
+    getCategories(),
   ]);
   const { usersByRole } = overview;
 
@@ -45,7 +46,7 @@ export default async function AdminPage() {
       <h2 className="mt-8 text-lg font-bold text-slate-900">Product management</h2>
       <p className="mt-1 text-sm text-slate-500">Create, edit and delete products below.</p>
       <div className="mt-4">
-        <AdminProductManager products={allProducts} />
+        <AdminProductManager products={allProducts} categories={categories} />
       </div>
     </div>
   );

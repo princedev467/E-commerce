@@ -4,6 +4,7 @@ import type { ProductWithRating } from "@/lib/data";
 import { formatINR } from "@/lib/format";
 import AddToCartButton from "./AddToCartButton";
 import WishlistButton from "./WishlistButton";
+import ColourSwatches from "./ColourSwatches";
 
 export function Stars({ rating }: { rating: number }) {
   const full = Math.round(rating);
@@ -54,6 +55,11 @@ export default function ProductCard({
             {product.averageRating > 0 ? product.averageRating.toFixed(1) : "New"} ({product.reviewCount})
           </span>
         </div>
+        {(product.colourVariants ?? []).length > 0 && (
+          <div className="pt-0.5">
+            <ColourSwatches variants={product.colourVariants} />
+          </div>
+        )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
           <span className="text-base font-bold text-slate-900">{formatINR(product.priceInPaise)}</span>
           <AddToCartButton product={product} compact />

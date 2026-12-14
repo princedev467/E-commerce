@@ -24,6 +24,20 @@ export const productQuerySchema = z.object({
     .default("newest"),
 });
 
+/** One colour variant: display name, swatch colour, optional own image. */
+export const colourVariantSchema = z.object({
+  name: z.string().trim().min(1, "Colour name is required").max(40),
+  hex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Colour must be a hex value like #1f2937"),
+  // Empty string from the form means "no per-colour image".
+  imageUrl: z
+    .union([z.string().url("Colour image must be a valid URL"), z.literal("")])
+    .optional()
+    .transform((v) => (v ? v : undefined)),
+});
+
 export const productInputSchema = z.object({
   name: z.string().min(3).max(160),
   description: z.string().min(10).max(4000),
@@ -37,9 +51,23 @@ export const productInputSchema = z.object({
     .max(8, "At most 8 gallery images")
     .optional()
     .default([]),
+  // Colour variants the seller/admin defined for this product.
+  colourVariants: z
+    .array(colourVariantSchema)
+    .max(12, "At most 12 colour variants")
+    .optional()
+    .default([])
+    .refine(
+      (variants) =>
+        new Set(variants.map((v) => v.name.toLowerCase())).size ===
+        variants.length,
+      "Colour names must be unique"
+    ),
   stock: z.coerce.number().int().nonnegative(),
   featured: z.boolean().optional().default(false),
 });
+
+export type ProductInput = z.infer<typeof productInputSchema>;
 
 export const reviewSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),

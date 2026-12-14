@@ -2,10 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "res.cloudinary.com" },
-    ],
+    // Sellers may paste image URLs from any HTTPS host (or upload via
+    // Cloudinary), so product images are not limited to one CDN.
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
 };
 

@@ -26,7 +26,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Search autocomplete / suggestions in the site header (live product suggestions with thumbnail, price, rating and matching categories, debounced, with keyboard navigation and a "see all results" link) | ✅ Completed |
 | Shopping cart (add / remove / quantity, totals, persisted in localStorage) | ✅ Completed |
 | User authentication (sign-up / sign-in, bcrypt-hashed passwords, JWT session cookie) | ✅ Completed |
-| Role system with three panels — buyer (`/buyer`: orders, wishlist, spending), seller (`/seller`: own products, stock, sales orders and revenue) and admin (`/admin`: store overview and product management); account type (buyer/seller) chosen at sign-up, admin is never self-service, role-based access control in middleware and API routes, products carry an owning seller | ✅ Completed |
+| Role system with three panels — buyer (`/buyer`: orders, wishlist, spending), seller (`/seller`: add / edit / delete own products with multiple images and colour variants, stock, sales orders and revenue) and admin (`/admin`: store overview and product management); account type (buyer/seller) chosen at sign-up, admin is never self-service, role-based access control in middleware and API routes, products carry an owning seller | ✅ Completed |
 | Protected routes (checkout, orders, wishlist, account and the buyer/seller/admin panels) via middleware, with wrong-role visits redirected to the visitor's own panel | ✅ Completed |
 | Checkout flow with shipping details and payment method (card / UPI simulated payment, or cash on delivery) | ✅ Completed |
 | Order management (order history, statuses, itemised totals, stock decrement) | ✅ Completed |
@@ -35,7 +35,8 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Coupon / discount codes at checkout (percent & flat codes, minimum order, discount cap, usage limit, expiry; validated server-side and recorded on the order) | ✅ Completed |
 | Product image gallery (main image with hover zoom, thumbnails, previous/next arrows, keyboard navigation and image counter on the product page; extra views editable in admin, seed products get detail-crop views) | ✅ Completed |
 | Recently viewed products (last 8 products you opened, shown on the home page and product pages, works without signing in, with a clear-history option) | ✅ Completed |
-| Admin product management (create / edit / delete, admin role only) | ✅ Completed |
+| Seller product management — sellers add products (title, description, price, category, stock) with multiple showcase images (upload or paste URLs, first image is the main one) and colour variants (swatch + optional image per colour; choosing a colour on the product page shows its image, swatches appear on product cards), and see / edit / delete only their own products and prices in the seller panel; products in past orders cannot be deleted (set stock to 0 instead) | ✅ Completed |
+| Admin product management (create / edit / delete any product, incl. images and colour variants, admin role only; shares one product-manager form and CRUD implementation with the seller panel) | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Header, logo, loader & profile UI — ShopSphere logo (header, footer, loader and favicon share one mark), two-row sticky header (logo, search with icon, cart/wishlist icons with live count badges, profile dropdown with account/orders/wishlist/role-panel/settings/logout; menu row with Home, All Products and database-driven categories), branded loading UI with product-grid skeletons, horizontal filter bar on All Products (no left sidebar), compact product cards 4–5 per row on desktop | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
@@ -77,7 +78,7 @@ cp .env.example .env
 |----------|-------------|
 | `DATABASE_URL` | PostgreSQL connection string (local Postgres, Neon, Supabase, Railway, etc.) |
 | `JWT_SECRET` | Long random secret used to sign session cookies |
-| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Optional — only needed for admin image uploads. Without them, the admin form falls back to manual image URLs. |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Optional — only needed for seller/admin image uploads. Without them, the product forms fall back to manual image URLs. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin account created by the seed script (defaults: `admin@example.com` / `admin12345`) |
 
 ### 3. Create the database tables
@@ -143,10 +144,11 @@ app/
     search/                Search suggestions API (live autocomplete results)
     orders/                Order creation and history APIs
     admin/products/        Admin product CRUD API
+    seller/products/       Seller product CRUD API (own products only)
     upload/                Cloudinary image upload API
 components/                Header, Footer, ProductCard, WishlistButton, SearchAutocomplete, ProductImageGallery, cart context, forms
 db/
-  schema.ts                Drizzle schema (users, products, orders, order items, reviews, wishlists, coupons)
+  schema.ts                Drizzle schema (users, products incl. colour variants, orders, order items, reviews, wishlists, coupons)
   index.ts                 Lazy Drizzle client
   seed.ts                  Catalogue / user / coupon seed script
 lib/

@@ -8,6 +8,8 @@ export interface SeedProduct {
   imageUrl: string;
   /** Extra gallery views; derived from imageUrl when omitted (see below). */
   galleryImageUrls?: string[];
+  /** Colour variants with swatches (and optional per-colour images). */
+  colourVariants?: { name: string; hex: string; imageUrl?: string }[];
   stock: number;
   featured: boolean;
 }
@@ -32,6 +34,11 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=80",
     stock: 42,
     featured: true,
+    colourVariants: [
+      { name: "Midnight Black", hex: "#111827" },
+      { name: "Pearl White", hex: "#f8fafc" },
+      { name: "Ocean Blue", hex: "#2563eb" },
+    ],
   },
   {
     name: "PulseFit Smart Watch Series 5",
@@ -80,6 +87,11 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=900&q=80",
     stock: 120,
     featured: false,
+    colourVariants: [
+      { name: "White", hex: "#ffffff" },
+      { name: "Black", hex: "#111827" },
+      { name: "Navy", hex: "#1e3a8a" },
+    ],
   },
   {
     name: "Urban Runner Sneakers",
@@ -92,6 +104,11 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80",
     stock: 64,
     featured: true,
+    colourVariants: [
+      { name: "Crimson Red", hex: "#dc2626" },
+      { name: "Charcoal", hex: "#374151" },
+      { name: "White", hex: "#ffffff" },
+    ],
   },
   {
     name: "Milano Leather Wallet",
@@ -104,6 +121,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "https://images.unsplash.com/photo-1627123424574-724758594e93?w=900&q=80",
     stock: 85,
     featured: false,
+    colourVariants: [
+      { name: "Tan Brown", hex: "#92400e" },
+      { name: "Black", hex: "#111827" },
+    ],
   },
   {
     name: "AromaBrew Pour-Over Coffee Set",
@@ -128,6 +149,11 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=900&q=80",
     stock: 29,
     featured: false,
+    colourVariants: [
+      { name: "Cream", hex: "#fef3c7" },
+      { name: "Sage", hex: "#84cc16" },
+      { name: "Terracotta", hex: "#c2410c" },
+    ],
   },
   {
     name: "ErgoComfort Office Chair",

@@ -7,6 +7,7 @@ import {
   timestamp,
   pgEnum,
   uniqueIndex,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 
@@ -30,6 +31,18 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+/**
+ * One colour variant of a product, managed by its seller (or the admin).
+ * `hex` drives the swatch shown on cards and the product page; `imageUrl`
+ * is optional — when set, choosing the colour on the product page shows
+ * that image first in the gallery.
+ */
+export interface ColourVariant {
+  name: string;
+  hex: string;
+  imageUrl?: string;
+}
+
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -45,6 +58,12 @@ export const products = pgTable("products", {
     .array()
     .notNull()
     .default(sql`'{}'::text[]`),
+  // Colour variants (name + swatch hex + optional per-colour image).
+  // Empty array means the product has no colour options.
+  colourVariants: jsonb("colour_variants")
+    .$type<ColourVariant[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
   stock: integer("stock").notNull().default(0),
   // Owning seller; null means a store product managed by the admin.
   sellerId: integer("seller_id").references(() => users.id, {

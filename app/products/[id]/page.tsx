@@ -8,7 +8,7 @@ import ProductCard, { Stars } from "@/components/ProductCard";
 import { PRODUCT_GRID_CLASS } from "@/components/ProductGrid";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
-import ProductImageGallery from "@/components/ProductImageGallery";
+import ProductShowcase from "@/components/ProductShowcase";
 import { getProductGalleryImages } from "@/lib/product-gallery";
 import ReviewForm from "@/components/ReviewForm";
 import DbSetupNotice from "@/components/DbSetupNotice";
@@ -50,9 +50,10 @@ export default async function ProductDetailPage({
       </Link>
 
       <div className="grid gap-10 md:grid-cols-2">
-        <ProductImageGallery
+        <ProductShowcase
           images={getProductGalleryImages(product)}
           name={product.name}
+          variants={product.colourVariants ?? []}
         />
         <div>
           <span className="text-sm font-semibold uppercase tracking-wide text-indigo-600">
