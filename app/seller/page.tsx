@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
-import { getSellerDashboard } from "@/lib/data";
+import { getCategories, getSellerDashboard } from "@/lib/data";
 import { formatINR } from "@/lib/format";
 import { PanelHeader, PanelLink, StatCard } from "@/components/Panel";
+import ProductManager from "@/components/ProductManager";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,10 @@ export default async function SellerPanelPage() {
   if (!user) redirect("/signin?next=/seller");
   if (normalizeRole(user.role) !== "seller") redirect("/");
 
-  const d = await getSellerDashboard(user.id);
+  const [d, categories] = await Promise.all([
+    getSellerDashboard(user.id),
+    getCategories(),
+  ]);
 
   return (
     <div>
@@ -32,36 +35,19 @@ export default async function SellerPanelPage() {
       </div>
 
       <h2 className="mt-8 text-lg font-bold text-slate-900">My products</h2>
-      {d.products.length === 0 ? (
-        <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
-          You have no products yet. Products assigned to your seller account will appear here with their price and stock.
-        </p>
-      ) : (
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Product</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Stock</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.products.map((product) => (
-                <tr key={product.id} className="border-b border-slate-50 last:border-0">
-                  <td className="px-4 py-3">
-                    <Link href={`/products/${product.id}`} className="font-medium text-slate-800 hover:text-indigo-700">{product.name}</Link>
-                  </td>
-                  <td className="px-4 py-3 text-slate-500">{product.category}</td>
-                  <td className="px-4 py-3 font-medium">{formatINR(product.priceInPaise)}</td>
-                  <td className={`px-4 py-3 font-medium ${product.stock <= 5 ? "text-red-600" : "text-slate-700"}`}>{product.stock}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <p className="mt-1 text-sm text-slate-500">
+        Add products with multiple showcase images and colour variants, and
+        edit or delete your own products and prices below. New products
+        appear in the storefront immediately.
+      </p>
+      <div className="mt-4">
+        <ProductManager
+          products={d.products}
+          categories={categories}
+          apiPath="/api/seller/products"
+          emptyMessage="You have no products yet. Add your first product above."
+        />
+      </div>
 
       <h2 className="mt-8 text-lg font-bold text-slate-900">Recent sales</h2>
       {d.sales.length === 0 ? (

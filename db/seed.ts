@@ -99,6 +99,7 @@ async function main() {
         category: p.category,
         imageUrl: p.imageUrl,
         galleryImageUrls: seedGalleryImageUrls(p),
+        colourVariants: p.colourVariants ?? [],
         stock: p.stock,
         featured: p.featured,
         sellerId: seller.id,
@@ -107,7 +108,11 @@ async function main() {
         target: products.slug,
         // Backfill gallery views and seller ownership for products seeded
         // before those features existed, without overwriting other edits.
-        set: { galleryImageUrls: seedGalleryImageUrls(p), sellerId: seller.id },
+        set: {
+          galleryImageUrls: seedGalleryImageUrls(p),
+          colourVariants: p.colourVariants ?? [],
+          sellerId: seller.id,
+        },
       });
   }
   console.log(`Seeded ${SEED_PRODUCTS.length} products.`);
