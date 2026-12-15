@@ -99,3 +99,52 @@ export const checkoutSchema = z.object({
   shippingCity: z.string().min(2).max(60),
   shippingPincode: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
 });
+
+/** Admin: change a user's role (approve/disable seller, promote admin). */
+export const adminUserRoleSchema = z.object({
+  userId: z.coerce.number().int().positive(),
+  role: z.enum(["buyer", "seller", "admin"]),
+});
+
+/** Admin: move an order to a new status. */
+export const adminOrderStatusSchema = z.object({
+  orderId: z.coerce.number().int().positive(),
+  status: z.enum(["pending", "paid", "shipped", "delivered", "cancelled"]),
+});
+
+/**
+ * Admin: create a coupon. Money fields arrive in rupees from the form and
+ * are converted to paise by the API; a percent discount is 1-100, a flat
+ * discount is a rupee amount.
+ */
+export const couponInputSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .min(3, "Code must be at least 3 characters")
+      .max(40)
+      .regex(/^[A-Za-z0-9_-]+$/, "Code may use letters, numbers, - and _")
+      .transform((v) => v.toUpperCase()),
+    description: z.string().trim().min(3).max(200),
+    discountType: z.enum(["percent", "flat"]),
+    discountValue: z.coerce.number().positive("Discount must be greater than 0"),
+    minOrderRupees: z.coerce.number().nonnegative().optional().default(0),
+    maxDiscountRupees: z.coerce.number().positive().optional(),
+    maxUses: z.coerce.number().int().positive().optional(),
+    expiresAt: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .refine((v) => v === undefined || !Number.isNaN(Date.parse(v)), "Invalid expiry date"),
+  })
+  .refine(
+    (v) => v.discountType !== "percent" || v.discountValue <= 100,
+    "Percent discount cannot exceed 100"
+  );
+
+export const couponToggleSchema = z.object({
+  couponId: z.coerce.number().int().positive(),
+  active: z.boolean(),
+});

@@ -4,8 +4,10 @@ import { products } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
 import { getAdminOverview, getCategories } from "@/lib/data";
+import { getAdminManagement } from "@/lib/admin-management";
 import { formatINR } from "@/lib/format";
 import AdminProductManager from "@/components/AdminProductManager";
+import AdminManagement from "@/components/AdminManagement";
 import { PanelHeader, PanelLink, StatCard } from "@/components/Panel";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +18,11 @@ export default async function AdminPage() {
   if (normalizeRole(user.role) !== "admin") redirect("/");
 
   const db = getDb();
-  const [allProducts, overview, categories] = await Promise.all([
+  const [allProducts, overview, categories, management] = await Promise.all([
     db.select().from(products).orderBy(products.id),
     getAdminOverview(),
     getCategories(),
+    getAdminManagement(),
   ]);
   const { usersByRole } = overview;
 
@@ -43,8 +46,12 @@ export default async function AdminPage() {
         <StatCard label="Revenue" value={formatINR(overview.revenueInPaise)} hint="Excludes cancelled orders" />
       </div>
 
+      <AdminManagement data={management} currentAdminId={user.id} />
+
       <h2 className="mt-8 text-lg font-bold text-slate-900">Product management</h2>
-      <p className="mt-1 text-sm text-slate-500">Create, edit and delete products below.</p>
+      <p className="mt-1 text-sm text-slate-500">
+        Create, edit and delete any product below, including sellers&apos; products.
+      </p>
       <div className="mt-4">
         <AdminProductManager products={allProducts} categories={categories} />
       </div>
