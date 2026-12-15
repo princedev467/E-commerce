@@ -1,4 +1,4 @@
-import { authErrorResponse, requireAdmin } from "@/lib/auth";
+import { withAdmin } from "@/lib/admin-api";
 import {
   createProductResponse,
   deleteProductResponse,
@@ -13,37 +13,14 @@ import {
  */
 const ADMIN_SCOPE: ProductScope = { sellerId: null, allowFeatured: true };
 
-async function withAdmin<T>(run: () => Promise<T>): Promise<T> {
-  await requireAdmin();
-  return run();
-}
-
 export async function POST(request: Request) {
-  try {
-    return await withAdmin(() => createProductResponse(request, ADMIN_SCOPE));
-  } catch (error) {
-    const res = authErrorResponse(error, ["admin"]);
-    if (res) return res;
-    throw error;
-  }
+  return withAdmin(() => createProductResponse(request, ADMIN_SCOPE));
 }
 
 export async function PUT(request: Request) {
-  try {
-    return await withAdmin(() => updateProductResponse(request, ADMIN_SCOPE));
-  } catch (error) {
-    const res = authErrorResponse(error, ["admin"]);
-    if (res) return res;
-    throw error;
-  }
+  return withAdmin(() => updateProductResponse(request, ADMIN_SCOPE));
 }
 
 export async function DELETE(request: Request) {
-  try {
-    return await withAdmin(() => deleteProductResponse(request, ADMIN_SCOPE));
-  } catch (error) {
-    const res = authErrorResponse(error, ["admin"]);
-    if (res) return res;
-    throw error;
-  }
+  return withAdmin(() => deleteProductResponse(request, ADMIN_SCOPE));
 }

@@ -37,6 +37,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Recently viewed products (last 8 products you opened, shown on the home page and product pages, works without signing in, with a clear-history option) | ✅ Completed |
 | Seller product management — sellers add products (title, description, price, category, stock) with multiple showcase images (upload or paste URLs, first image is the main one) and colour variants (swatch + optional image per colour; choosing a colour on the product page shows its image, swatches appear on product cards), and see / edit / delete only their own products and prices in the seller panel; products in past orders cannot be deleted (set stock to 0 instead) | ✅ Completed |
 | Admin product management (create / edit / delete any product, incl. images and colour variants, admin role only; shares one product-manager form and CRUD implementation with the seller panel) | ✅ Completed |
+| Admin management — revenue by seller (plus store products, excluding cancelled orders), users & sellers (search, approve a buyer as seller, disable a seller back to buyer, manage admin access; an admin cannot change their own role), order management (latest orders with buyer/items/total, status changes buyers see in their history) and coupon management (create percent/flat codes with minimum order, cap, usage limit and expiry, switch on/off, delete) | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Header, logo, loader & profile UI — ShopSphere logo (header, footer, loader and favicon share one mark), two-row sticky header (logo, search with icon, cart/wishlist icons with live count badges, profile dropdown with account/orders/wishlist/role-panel/settings/logout; menu row with Home, All Products and database-driven categories), branded loading UI with product-grid skeletons, horizontal filter bar on All Products (no left sidebar), compact product cards 4–5 per row on desktop | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
@@ -135,7 +136,7 @@ app/
   orders/                  Order history / order management
   wishlist/                Saved products (wishlist)
   account/                 Account profile
-  admin/                   Admin product management (admin role only)
+  admin/                   Admin management: sellers, revenue, users, orders, coupons, products (admin role only)
   api/
     products/              Product list, detail and reviews APIs
     wishlist/              Wishlist APIs (list, add, remove)
@@ -144,6 +145,9 @@ app/
     search/                Search suggestions API (live autocomplete results)
     orders/                Order creation and history APIs
     admin/products/        Admin product CRUD API
+    admin/users/           Admin user/seller role API (approve/disable seller)
+    admin/orders/          Admin order-status API
+    admin/coupons/         Admin coupon create / on-off / delete API
     seller/products/       Seller product CRUD API (own products only)
     upload/                Cloudinary image upload API
 components/                Header, Footer, ProductCard, WishlistButton, SearchAutocomplete, ProductImageGallery, cart context, forms
