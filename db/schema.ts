@@ -49,6 +49,10 @@ export const products = pgTable("products", {
   slug: text("slug").notNull().unique(),
   description: text("description").notNull(),
   priceInPaise: integer("price_in_paise").notNull(),
+  // Optional compare-at (MRP) price. When set above priceInPaise, cards
+  // and the product page show it struck through with a "% off" badge;
+  // null means no discount is shown (never invent one).
+  compareAtPriceInPaise: integer("compare_at_price_in_paise"),
   category: text("category").notNull(),
   imageUrl: text("image_url").notNull(),
   // Extra gallery views for the product page (main imageUrl stays the

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductById, getProductReviews, getProducts } from "@/lib/data";
-import { formatINR } from "@/lib/format";
+import { discountPercent, formatINR } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import WishlistButton from "@/components/WishlistButton";
 import ProductCard, { Stars } from "@/components/ProductCard";
@@ -69,8 +69,28 @@ export default async function ProductDetailPage({
             </span>
           </div>
           <p className="mt-5 leading-relaxed text-slate-600">{product.description}</p>
-          <p className="mt-6 text-3xl font-bold text-slate-900">
-            {formatINR(product.priceInPaise)}
+          <p className="mt-6 flex flex-wrap items-center gap-3">
+            <span className="text-3xl font-bold text-slate-900">
+              {formatINR(product.priceInPaise)}
+            </span>
+            {discountPercent(
+              product.priceInPaise,
+              product.compareAtPriceInPaise
+            ) !== null &&
+              product.compareAtPriceInPaise && (
+                <>
+                  <span className="text-lg text-slate-400 line-through">
+                    {formatINR(product.compareAtPriceInPaise)}
+                  </span>
+                  <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-sm font-semibold text-white">
+                    {discountPercent(
+                      product.priceInPaise,
+                      product.compareAtPriceInPaise
+                    )}
+                    % off
+                  </span>
+                </>
+              )}
           </p>
           <p className={`mt-2 text-sm font-medium ${product.stock > 0 ? "text-emerald-600" : "text-red-600"}`}>
             {product.stock > 0 ? `In stock (${product.stock} available)` : "Out of stock"}

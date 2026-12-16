@@ -96,6 +96,8 @@ async function main() {
         slug: p.slug,
         description: p.description,
         priceInPaise: Math.round(p.price * 100),
+        compareAtPriceInPaise:
+          p.compareAtPrice != null ? Math.round(p.compareAtPrice * 100) : null,
         category: p.category,
         imageUrl: p.imageUrl,
         galleryImageUrls: seedGalleryImageUrls(p),
@@ -111,6 +113,10 @@ async function main() {
         set: {
           galleryImageUrls: seedGalleryImageUrls(p),
           colourVariants: p.colourVariants ?? [],
+          compareAtPriceInPaise:
+            p.compareAtPrice != null
+              ? Math.round(p.compareAtPrice * 100)
+              : null,
           sellerId: seller.id,
         },
       });

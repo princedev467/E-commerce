@@ -4,6 +4,8 @@ export interface SeedProduct {
   description: string;
   /** Price in INR (rupees). Converted to paise when seeded. */
   price: number;
+  /** Optional compare-at (MRP) price in INR; shows a "% off" badge. */
+  compareAtPrice?: number;
   category: string;
   imageUrl: string;
   /** Extra gallery views; derived from imageUrl when omitted (see below). */
@@ -29,6 +31,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Over-ear headphones with active noise cancellation, 40-hour battery life, Bluetooth 5.3 and plush memory-foam cushions for all-day listening.",
     price: 7999,
+    compareAtPrice: 10999,
     category: "Electronics",
     imageUrl:
       "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=80",
@@ -46,6 +49,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "AMOLED display, heart-rate and SpO2 tracking, GPS, sleep insights and 10-day battery life in a lightweight aluminium case.",
     price: 12999,
+    compareAtPrice: 16999,
     category: "Electronics",
     imageUrl:
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&q=80",
@@ -82,6 +86,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Breathable 220 GSM combed-cotton t-shirts in three everyday colours. Pre-shrunk, bio-washed and cut for a regular comfortable fit.",
     price: 1499,
+    compareAtPrice: 2499,
     category: "Fashion",
     imageUrl:
       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=900&q=80",
@@ -99,6 +104,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Lightweight knit sneakers with responsive foam cushioning and a high-grip outsole - equally at home on morning runs and city streets.",
     price: 3999,
+    compareAtPrice: 5999,
     category: "Fashion",
     imageUrl:
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80",
@@ -173,6 +179,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Space-saving adjustable dumbbell from 2.5kg to 24kg with one-hand weight selection and a steel core with knurled grip.",
     price: 9999,
+    compareAtPrice: 13999,
     category: "Fitness",
     imageUrl:
       "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=900&q=80",
@@ -185,6 +192,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description:
       "Extra-thick 6mm anti-skid yoga mat with alignment lines, carry strap and sweat-resistant surface for daily practice.",
     price: 1299,
+    compareAtPrice: 1999,
     category: "Fitness",
     imageUrl:
       "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=900&q=80",

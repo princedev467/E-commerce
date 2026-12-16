@@ -29,6 +29,7 @@ interface FormState {
   name: string;
   description: string;
   price: string;
+  compareAtPrice: string;
   category: string;
   images: string[];
   variants: VariantForm[];
@@ -41,6 +42,7 @@ function emptyForm(categories: string[]): FormState {
     name: "",
     description: "",
     price: "",
+    compareAtPrice: "",
     category: categories[0] ?? "",
     images: [""],
     variants: [],
@@ -82,6 +84,10 @@ export default function ProductManager({
       name: product.name,
       description: product.description,
       price: String(product.priceInPaise / 100),
+      compareAtPrice:
+        product.compareAtPriceInPaise != null
+          ? String(product.compareAtPriceInPaise / 100)
+          : "",
       category: product.category,
       images: [product.imageUrl, ...(product.galleryImageUrls ?? [])],
       variants: (product.colourVariants ?? []).map((v) => ({
@@ -188,12 +194,22 @@ export default function ProductManager({
       setError("Add at least one product image (upload or paste a URL).");
       return;
     }
+    if (
+      form.compareAtPrice.trim() &&
+      Number(form.compareAtPrice) <= Number(form.price)
+    ) {
+      setError("Compare-at price must be higher than the selling price.");
+      return;
+    }
     setBusy(true);
     const payload = {
       ...(editingId ? { id: editingId } : {}),
       name: form.name,
       description: form.description,
       price: Number(form.price),
+      compareAtPrice: form.compareAtPrice.trim()
+        ? Number(form.compareAtPrice)
+        : null,
       category: form.category,
       imageUrl: images[0],
       galleryImageUrls: images.slice(1),
@@ -283,6 +299,10 @@ export default function ProductManager({
           <div>
             <label className={labelClass} htmlFor="pm-price">Price (₹)</label>
             <input id="pm-price" value={form.price} onChange={(e) => set("price", e.target.value)} required type="number" min="1" step="0.01" placeholder="Price in ₹" className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="pm-compare-at">Compare-at / MRP price (₹, optional)</label>
+            <input id="pm-compare-at" value={form.compareAtPrice} onChange={(e) => set("compareAtPrice", e.target.value)} type="number" min="1" step="0.01" placeholder="Higher than price = % off badge" className={inputClass} />
           </div>
           <div>
             <label className={labelClass} htmlFor="pm-stock">Stock</label>
@@ -445,7 +465,15 @@ export default function ProductManager({
                   </span>
                 </td>
                 <td className="px-4 py-3 text-slate-500">{product.category}</td>
-                <td className="px-4 py-3 font-medium">{formatINR(product.priceInPaise)}</td>
+                <td className="px-4 py-3 font-medium">
+                  {formatINR(product.priceInPaise)}
+                  {product.compareAtPriceInPaise != null &&
+                    product.compareAtPriceInPaise > product.priceInPaise && (
+                      <span className="ml-1.5 text-xs font-normal text-slate-400 line-through">
+                        {formatINR(product.compareAtPriceInPaise)}
+                      </span>
+                    )}
+                </td>
                 <td className={`px-4 py-3 font-medium ${product.stock <= 5 ? "text-red-600" : "text-slate-700"}`}>
                   {product.stock}
                 </td>

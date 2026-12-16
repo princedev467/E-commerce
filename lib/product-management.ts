@@ -25,6 +25,10 @@ function productValues(data: ProductInput) {
     name: data.name,
     description: data.description,
     priceInPaise: Math.round(data.price * 100),
+    compareAtPriceInPaise:
+      data.compareAtPrice === null
+        ? null
+        : Math.round(data.compareAtPrice * 100),
     category: data.category,
     imageUrl: data.imageUrl,
     galleryImageUrls: data.galleryImageUrls,
