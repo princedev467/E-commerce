@@ -38,10 +38,19 @@ export const colourVariantSchema = z.object({
     .transform((v) => (v ? v : undefined)),
 });
 
-export const productInputSchema = z.object({
+export const productInputSchema = z
+  .object({
   name: z.string().min(3).max(160),
   description: z.string().min(10).max(4000),
   price: z.coerce.number().positive("Price must be greater than 0"),
+  // Optional compare-at (MRP) price in rupees; empty/null = no discount.
+  compareAtPrice: z.preprocess(
+    (v) => (v === "" || v === undefined ? null : v),
+    z.coerce
+      .number()
+      .positive("Compare-at price must be greater than 0")
+      .nullable()
+  ),
   category: z.string().min(2).max(60),
   imageUrl: z.string().url("Image must be a valid URL"),
   // Extra product-page gallery images (admin form sends one URL per line,
@@ -65,7 +74,14 @@ export const productInputSchema = z.object({
     ),
   stock: z.coerce.number().int().nonnegative(),
   featured: z.boolean().optional().default(false),
-});
+  })
+  .refine(
+    (v) => v.compareAtPrice === null || v.compareAtPrice > v.price,
+    {
+      message: "Compare-at price must be higher than the selling price",
+      path: ["compareAtPrice"],
+    }
+  );
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 

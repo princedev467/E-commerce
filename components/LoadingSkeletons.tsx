@@ -33,6 +33,7 @@ export function ProductCardSkeleton() {
         <div className="h-3 w-1/3 animate-pulse rounded bg-slate-200" />
         <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
         <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+        <div className="h-3.5 w-1/2 animate-pulse rounded bg-slate-200" />
         <div className="flex items-center justify-between pt-1">
           <div className="h-5 w-16 animate-pulse rounded bg-slate-200" />
           <div className="h-8 w-16 animate-pulse rounded-lg bg-slate-200" />
