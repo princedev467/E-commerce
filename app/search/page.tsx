@@ -1,0 +1,229 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getCategories, getProducts } from "@/lib/data";
+import { STORE } from "@/lib/store";
+import ProductGrid from "@/components/ProductGrid";
+import ProductFilterBar, { parseSort } from "@/components/ProductFilterBar";
+import RecentSearches from "@/components/RecentSearches";
+import DbSetupNotice from "@/components/DbSetupNotice";
+
+export const dynamic = "force-dynamic";
+
+interface SearchParams {
+  q?: string;
+  /** Older links used ?search= — accept it as the same query. */
+  search?: string;
+  category?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  sort?: string;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const query = (params.q ?? params.search ?? "").trim();
+  return {
+    title: query
+      ? `Search results for “${query}” — ${STORE.name}`
+      : `Search — ${STORE.name}`,
+  };
+}
+
+/**
+ * Dedicated search page (Prince's queue): full results for a query with
+ * the fixed product cards at 5 per row on desktop (responsive below),
+ * relevance ranking by default, the shared horizontal filter bar, result
+ * categories with counts, recent searches, and a helpful empty state.
+ * With no query it acts as a search landing: browse categories from the
+ * database plus featured products, all dynamic.
+ */
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const query = (params.q ?? params.search ?? "").trim();
+  const sort = parseSort(params.sort, query ? "relevance" : "newest");
+  const hasFilters = Boolean(
+    params.category || params.minPrice || params.maxPrice
+  );
+
+  let products: Awaited<ReturnType<typeof getProducts>> = [];
+  let categories: string[] = [];
+  let dbError: string | null = null;
+  try {
+    [products, categories] = await Promise.all([
+      query || hasFilters
+        ? getProducts({
+            search: query || undefined,
+            category: params.category,
+            minPrice: params.minPrice ? Number(params.minPrice) : undefined,
+            maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
+            sort,
+          })
+        : getProducts({ featuredOnly: true, sort: "rating" }),
+      getCategories(),
+    ]);
+    // Landing page with no featured products yet: show the newest instead
+    // of an empty grid.
+    if (!query && !hasFilters && products.length === 0) {
+      products = await getProducts({ sort: "newest" });
+    }
+  } catch (error) {
+    dbError = error instanceof Error ? error.message : "Unknown error";
+  }
+
+  if (dbError) return <DbSetupNotice message={dbError} />;
+
+  const isLanding = !query && !hasFilters;
+  // Categories actually present in these results, with counts, most first.
+  const resultCategories = [...products.reduce((map, p) => {
+    map.set(p.category, (map.get(p.category) ?? 0) + 1);
+    return map;
+  }, new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+
+  const categoryHref = (category: string) => {
+    const next = new URLSearchParams();
+    if (query) next.set("q", query);
+    next.set("category", category);
+    return `/search?${next.toString()}`;
+  };
+
+  return (
+    <section>
+      <h1 className="text-2xl font-bold text-slate-900">
+        {query ? (
+          <>
+            Results for “{query}”
+            <span className="ml-2 text-base font-normal text-slate-500">
+              {products.length} result{products.length === 1 ? "" : "s"}
+              {params.category ? ` in ${params.category}` : ""}
+            </span>
+          </>
+        ) : isLanding ? (
+          "Search products"
+        ) : (
+          <>
+            {params.category ?? "All products"}
+            <span className="ml-2 text-base font-normal text-slate-500">
+              {products.length} result{products.length === 1 ? "" : "s"}
+            </span>
+          </>
+        )}
+      </h1>
+
+      <RecentSearches currentQuery={query || undefined} />
+
+      <ProductFilterBar
+        action="/search"
+        searchParamName="q"
+        values={{
+          search: query,
+          category: params.category,
+          minPrice: params.minPrice,
+          maxPrice: params.maxPrice,
+          sort,
+        }}
+        categories={categories}
+        clearHref="/search"
+        showRelevance={Boolean(query)}
+        submitLabel="Search"
+      />
+
+      {isLanding && categories.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            Browse categories
+          </h2>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {categories.map((category) => (
+              <Link
+                key={category}
+                href={categoryHref(category)}
+                className="rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
+              >
+                {category}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!isLanding && products.length > 0 && resultCategories.length > 1 && (
+        <div className="mt-4 flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            In these results
+          </span>
+          {resultCategories.map(([category, count]) => (
+            <Link
+              key={category}
+              href={categoryHref(category)}
+              aria-current={params.category === category ? "true" : undefined}
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                params.category === category
+                  ? "bg-indigo-600 text-white"
+                  : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+              }`}
+            >
+              {category} ({count})
+            </Link>
+          ))}
+          {params.category && (
+            <Link
+              href={query ? `/search?q=${encodeURIComponent(query)}` : "/search"}
+              className="text-xs font-medium text-slate-500 hover:text-indigo-600"
+            >
+              All categories
+            </Link>
+          )}
+        </div>
+      )}
+
+      {isLanding && products.length > 0 && (
+        <h2 className="mt-8 text-lg font-semibold text-slate-900">
+          Featured products
+        </h2>
+      )}
+
+      {products.length === 0 ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <p className="text-slate-600">
+            {query
+              ? `No products match “${query}”${hasFilters ? " with these filters" : ""}.`
+              : "No products match these filters."}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Check the spelling, try a shorter or more general word, or browse
+            a category below.
+          </p>
+          {categories.length > 0 && (
+            <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+              {categories.map((category) => (
+                <Link
+                  key={category}
+                  href={`/products?category=${encodeURIComponent(category)}`}
+                  className="rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
+                >
+                  {category}
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link
+            href="/products"
+            className="mt-5 inline-block rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            Browse all products
+          </Link>
+        </div>
+      ) : (
+        <ProductGrid products={products} variant="search" className="mt-6" />
+      )}
+    </section>
+  );
+}

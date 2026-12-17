@@ -21,7 +21,7 @@ export interface ProductFilters {
   category?: string;
   minPrice?: number; // rupees
   maxPrice?: number; // rupees
-  sort?: "newest" | "price-asc" | "price-desc" | "rating" | "name";
+  sort?: "relevance" | "newest" | "price-asc" | "price-desc" | "rating" | "name";
   featuredOnly?: boolean;
 }
 
@@ -46,17 +46,39 @@ async function withRatings(rows: Product[]): Promise<ProductWithRating[]> {
   }));
 }
 
+/**
+ * Relevance for search results: exact/prefix name matches first, then
+ * name, category and description matches, with a small featured boost.
+ * Rating breaks ties in getProducts. Nothing here is hardcoded data —
+ * every score comes from the product row itself.
+ */
+function relevanceScore(product: Product, term: string): number {
+  const query = term.toLowerCase();
+  const name = product.name.toLowerCase();
+  let score = 0;
+  if (name === query) score += 100;
+  else if (name.startsWith(query)) score += 60;
+  else if (name.includes(query)) score += 40;
+  if (product.category.toLowerCase().includes(query)) score += 20;
+  if (product.description.toLowerCase().includes(query)) score += 10;
+  if (product.featured) score += 5;
+  return score;
+}
+
 export async function getProducts(
   filters: ProductFilters = {}
 ): Promise<ProductWithRating[]> {
   const db = getDb();
   const conditions = [];
-  if (filters.search) {
+  const searchTerm = filters.search?.trim();
+  if (searchTerm) {
+    // Escape LIKE wildcards so a typed % or _ matches literally.
+    const pattern = `%${searchTerm.replace(/[\\%_]/g, "\\$&")}%`;
     conditions.push(
-      sql`(${ilike(products.name, `%${filters.search}%`)} OR ${ilike(
-        products.description,
-        `%${filters.search}%`
-      )})`
+      sql`(${ilike(products.name, pattern)} OR ${ilike(
+        products.category,
+        pattern
+      )} OR ${ilike(products.description, pattern)})`
     );
   }
   if (filters.category) conditions.push(eq(products.category, filters.category));
@@ -84,6 +106,13 @@ export async function getProducts(
   const rated = await withRatings(rows);
   if (filters.sort === "rating") {
     rated.sort((a, b) => b.averageRating - a.averageRating);
+  } else if (filters.sort === "relevance" && searchTerm) {
+    rated.sort(
+      (a, b) =>
+        relevanceScore(b, searchTerm) - relevanceScore(a, searchTerm) ||
+        b.averageRating - a.averageRating ||
+        b.reviewCount - a.reviewCount
+    );
   }
   return rated;
 }

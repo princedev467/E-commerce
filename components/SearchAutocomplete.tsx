@@ -101,7 +101,7 @@ export default function SearchAutocomplete({ className = "" }: { className?: str
   function goToSearch() {
     const trimmed = query.trim();
     if (trimmed.length === 0) return;
-    window.location.href = `/products?search=${encodeURIComponent(trimmed)}`;
+    window.location.href = `/search?q=${encodeURIComponent(trimmed)}`;
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -255,7 +255,7 @@ export default function SearchAutocomplete({ className = "" }: { className?: str
 
           {hasResults && (
             <Link
-              href={`/products?search=${encodeURIComponent(query.trim())}`}
+              href={`/search?q=${encodeURIComponent(query.trim())}`}
               role="option"
               aria-selected={activeIndex === suggestions.length}
               onClick={() => setOpen(false)}
