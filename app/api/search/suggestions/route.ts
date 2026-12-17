@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const products = await getProducts({ search: parsed.data.q });
+    const products = await getProducts({ search: parsed.data.q, sort: "relevance" });
     const top = products.slice(0, MAX_SUGGESTIONS);
     const categories = [...new Set(products.map((p) => p.category))].slice(
       0,

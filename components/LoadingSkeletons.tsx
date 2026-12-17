@@ -1,5 +1,5 @@
 import { LogoMark } from "./Logo";
-import { PRODUCT_GRID_CLASS } from "./ProductGrid";
+import { PRODUCT_GRID_CLASS, SEARCH_GRID_CLASS } from "./ProductGrid";
 import { STORE } from "@/lib/store";
 
 /**
@@ -43,9 +43,19 @@ export function ProductCardSkeleton() {
   );
 }
 
-export function ProductGridSkeleton({ count = 10 }: { count?: number }) {
+export function ProductGridSkeleton({
+  count = 10,
+  variant = "default",
+}: {
+  count?: number;
+  variant?: "default" | "search";
+}) {
   return (
-    <div role="status" aria-label="Loading products" className={PRODUCT_GRID_CLASS}>
+    <div
+      role="status"
+      aria-label="Loading products"
+      className={variant === "search" ? SEARCH_GRID_CLASS : PRODUCT_GRID_CLASS}
+    >
       {Array.from({ length: count }, (_, index) => (
         <ProductCardSkeleton key={index} />
       ))}
