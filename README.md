@@ -42,6 +42,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Product cards — proper SVG icons (wishlist heart, add-to-cart with added state, partial-fill rating stars), discount badge + struck-through compare-at (MRP) price when the seller/admin sets one (never invented), featured / low-stock / out-of-stock badges, colour swatches on the card that swap the card image to the chosen colour, equal-height titles, hover/focus states, all data dynamic from the database | ✅ Completed |
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Header, logo, loader & profile UI — ShopSphere logo (header, footer, loader and favicon share one mark), two-row sticky header (logo, search with icon, cart/wishlist icons with live count badges, profile dropdown with account/orders/wishlist/role-panel/settings/logout; menu row with Home, All Products and database-driven categories), branded loading UI with product-grid skeletons, horizontal filter bar on All Products (no left sidebar), compact product cards 4–5 per row on desktop | ✅ Completed |
+| Code optimisation pass — ratings query limited to the products on screen, order history items fetched in one query (no per-order N+1), reviews joined to users instead of a subquery, home/product/API data loaded in parallel, order items batch-inserted with stock/coupon updates together, one shared INR formatter; seed/demo passwords removed from the README, sign-in page and seed script (environment-only, never printed) | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
 
 ---
@@ -82,7 +83,8 @@ cp .env.example .env
 | `DATABASE_URL` | PostgreSQL connection string (local Postgres, Neon, Supabase, Railway, etc.) |
 | `JWT_SECRET` | Long random secret used to sign session cookies |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Optional — only needed for seller/admin image uploads. Without them, the product forms fall back to manual image URLs. |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin account created by the seed script (defaults: `admin@example.com` / `admin12345`) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin account created by the seed script (email defaults to `admin@example.com`; the password is required and has no default) |
+| `DEMO_BUYER_PASSWORD` / `DEMO_SELLER_PASSWORD` | Passwords for the demo buyer/seller accounts created by the seed script (both required, no defaults — choose your own and keep them only in `.env`) |
 
 ### 3. Create the database tables
 
@@ -100,8 +102,11 @@ npm run db:seed
 ```
 
 This creates 14 products (owned by the demo seller), sample reviews, an admin
-user, a demo buyer (`demo@example.com` / `demo12345`) and a demo seller
-(`seller@example.com` / `seller12345`).
+user, a demo buyer (`demo@example.com`) and a demo seller
+(`seller@example.com`). Their passwords are the `ADMIN_PASSWORD`,
+`DEMO_BUYER_PASSWORD` and `DEMO_SELLER_PASSWORD` values from your `.env` —
+the seed refuses to run until all three are set, and no password is printed
+or stored in this repository.
 
 ### 5. Run the app
 
@@ -171,13 +176,16 @@ middleware.ts              Route protection for checkout / orders / account / ad
 
 ---
 
-## 🔐 Demo Accounts (after seeding)
+## 🔐 Seed Accounts (after seeding)
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | `admin@example.com` (or your `ADMIN_EMAIL`) | `admin12345` (or your `ADMIN_PASSWORD`) |
-| Buyer | `demo@example.com` | `demo12345` |
-| Seller | `seller@example.com` | `seller12345` |
+| Admin | `admin@example.com` (or your `ADMIN_EMAIL`) | Your `ADMIN_PASSWORD` from `.env` |
+| Buyer | `demo@example.com` | Your `DEMO_BUYER_PASSWORD` from `.env` |
+| Seller | `seller@example.com` | Your `DEMO_SELLER_PASSWORD` from `.env` |
+
+Passwords are never hardcoded or printed anywhere in this repository, so a
+fresh clone has no usable login until you choose your own in `.env`.
 
 ---
 

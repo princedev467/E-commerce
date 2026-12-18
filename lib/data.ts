@@ -1,4 +1,4 @@
-import { and, asc, avg, count, desc, eq, gte, ilike, lte, sql } from "drizzle-orm";
+import { and, asc, avg, count, desc, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   products,
@@ -35,6 +35,8 @@ async function withRatings(rows: Product[]): Promise<ProductWithRating[]> {
       total: count(reviews.id),
     })
     .from(reviews)
+    // Only the products on screen, not every review in the store.
+    .where(inArray(reviews.productId, rows.map((p) => p.id)))
     .groupBy(reviews.productId);
   const map = new Map(stats.map((s) => [s.productId, s]));
   return rows.map((p) => ({
@@ -139,9 +141,10 @@ export async function getProductReviews(productId: number) {
       rating: reviews.rating,
       comment: reviews.comment,
       createdAt: reviews.createdAt,
-      userName: sql<string>`(select name from users where users.id = ${reviews.userId})`,
+      userName: users.name,
     })
     .from(reviews)
+    .innerJoin(users, eq(reviews.userId, users.id))
     .where(eq(reviews.productId, productId))
     .orderBy(desc(reviews.createdAt));
 }
@@ -153,15 +156,22 @@ export async function getUserOrders(userId: number) {
     .from(orders)
     .where(eq(orders.userId, userId))
     .orderBy(desc(orders.createdAt));
-  const result = [];
-  for (const order of userOrders) {
-    const items = await db
-      .select()
-      .from(orderItems)
-      .where(eq(orderItems.orderId, order.id));
-    result.push({ ...order, items });
+  if (userOrders.length === 0) return [];
+  // One query for every order's items instead of one query per order.
+  const items = await db
+    .select()
+    .from(orderItems)
+    .where(inArray(orderItems.orderId, userOrders.map((o) => o.id)));
+  const itemsByOrder = new Map<number, typeof items>();
+  for (const item of items) {
+    const list = itemsByOrder.get(item.orderId) ?? [];
+    list.push(item);
+    itemsByOrder.set(item.orderId, list);
   }
-  return result;
+  return userOrders.map((order) => ({
+    ...order,
+    items: itemsByOrder.get(order.id) ?? [],
+  }));
 }
 
 export async function getWishlist(userId: number): Promise<ProductWithRating[]> {

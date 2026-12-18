@@ -1,9 +1,13 @@
+// One shared formatter: building an Intl.NumberFormat is comparatively
+// expensive and prices render on every product card.
+const inrFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
 export function formatINR(priceInPaise: number): string {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(priceInPaise / 100);
+  return inrFormatter.format(priceInPaise / 100);
 }
 
 /**
