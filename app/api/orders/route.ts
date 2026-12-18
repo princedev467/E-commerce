@@ -110,27 +110,38 @@ export async function POST(request: Request) {
       })
       .returning();
 
-    if (couponCode) {
-      await db
-        .update(coupons)
-        .set({ usedCount: sql`${coupons.usedCount} + 1` })
-        .where(eq(coupons.code, couponCode));
-    }
-
-    for (const item of data.items) {
-      const product = rows.find((r) => r.id === item.productId)!;
-      await db.insert(orderItems).values({
-        orderId: order.id,
-        productId: product.id,
-        productName: product.name,
-        quantity: item.quantity,
-        priceInPaise: product.priceInPaise,
-      });
-      await db
-        .update(products)
-        .set({ stock: product.stock - item.quantity })
-        .where(eq(products.id, product.id));
-    }
+    const productById = new Map(rows.map((r) => [r.id, r]));
+    // Batch the item rows in one insert and run the stock/coupon updates
+    // together instead of two sequential queries per cart item.
+    await Promise.all([
+      db.insert(orderItems).values(
+        data.items.map((item) => {
+          const product = productById.get(item.productId)!;
+          return {
+            orderId: order.id,
+            productId: product.id,
+            productName: product.name,
+            quantity: item.quantity,
+            priceInPaise: product.priceInPaise,
+          };
+        })
+      ),
+      ...data.items.map((item) => {
+        const product = productById.get(item.productId)!;
+        return db
+          .update(products)
+          .set({ stock: product.stock - item.quantity })
+          .where(eq(products.id, product.id));
+      }),
+      ...(couponCode
+        ? [
+            db
+              .update(coupons)
+              .set({ usedCount: sql`${coupons.usedCount} + 1` })
+              .where(eq(coupons.code, couponCode)),
+          ]
+        : []),
+    ]);
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {

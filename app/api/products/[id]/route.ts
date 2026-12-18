@@ -11,11 +11,13 @@ export async function GET(
     return NextResponse.json({ error: "Invalid product id" }, { status: 400 });
   }
   try {
-    const product = await getProductById(productId);
+    const [product, reviews] = await Promise.all([
+      getProductById(productId),
+      getProductReviews(productId),
+    ]);
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
-    const reviews = await getProductReviews(productId);
     return NextResponse.json({ product, reviews });
   } catch (error) {
     console.error("GET /api/products/[id] failed:", error);

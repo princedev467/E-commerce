@@ -30,8 +30,11 @@ export default async function ProductDetailPage({
   try {
     product = await getProductById(productId);
     if (product) {
-      reviews = await getProductReviews(productId);
-      const sameCategory = await getProducts({ category: product.category });
+      const [productReviews, sameCategory] = await Promise.all([
+        getProductReviews(productId),
+        getProducts({ category: product.category }),
+      ]);
+      reviews = productReviews;
       related = sameCategory.filter((p) => p.id !== productId).slice(0, 3);
     }
   } catch (error) {

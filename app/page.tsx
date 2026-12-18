@@ -12,8 +12,10 @@ export default async function HomePage() {
   let categories: string[] = [];
   let dbError: string | null = null;
   try {
-    featured = await getProducts({ featuredOnly: true, sort: "rating" });
-    categories = await getCategories();
+    [featured, categories] = await Promise.all([
+      getProducts({ featuredOnly: true, sort: "rating" }),
+      getCategories(),
+    ]);
   } catch (error) {
     dbError = error instanceof Error ? error.message : "Unknown error";
   }

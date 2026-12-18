@@ -95,11 +95,6 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             <>New here? <Link href="/signup" className="font-medium text-indigo-600 hover:underline">Create an account</Link></>
           )}
         </p>
-        {!isSignup && (
-          <p className="mt-3 text-center text-xs text-slate-400">
-            Demo accounts after seeding: buyer demo@example.com / demo12345 · seller seller@example.com / seller12345
-          </p>
-        )}
       </form>
     </div>
   );
