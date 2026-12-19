@@ -30,6 +30,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Protected routes (checkout, orders, wishlist, account and the buyer/seller/admin panels) via middleware, with wrong-role visits redirected to the visitor's own panel | ✅ Completed |
 | Checkout flow with shipping details and payment method (card / UPI simulated payment, or cash on delivery) | ✅ Completed |
 | Order management (order history, statuses, itemised totals, stock decrement) | ✅ Completed |
+| Order tracking (`/orders/[id]`) — placed → payment confirmed → shipped → delivered timeline from the order's live database status (cancelled orders show a cancelled notice; no delivery dates are invented), delivery address, payment method/status with cash-on-delivery amount due, itemised totals with coupon saving; compact progress + Track order links in order history and the buyer panel, Track your order after checkout; only the customer who placed the order (or an admin) can view it, via the page and `GET /api/orders/[id]` | ✅ Completed |
 | Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
 | Wishlist (save products for later, heart toggle on cards & product pages, dedicated wishlist page) | ✅ Completed |
 | Coupon / discount codes at checkout (percent & flat codes, minimum order, discount cap, usage limit, expiry; validated server-side and recorded on the order) | ✅ Completed |
@@ -141,7 +142,7 @@ app/
   cart/                    Shopping cart page
   checkout/                Checkout flow
   signin/  signup/         Authentication pages
-  orders/                  Order history / order management
+  orders/                  Order history and per-order tracking page (/orders/[id])
   wishlist/                Saved products (wishlist)
   account/                 Account profile
   admin/                   Admin management: sellers, revenue, users, orders, coupons, products (admin role only)
@@ -151,7 +152,7 @@ app/
     auth/                  Sign-up, sign-in, sign-out, current-user APIs
     coupons/               Coupon validation API (code + subtotal check)
     search/                Search suggestions API (live autocomplete results)
-    orders/                Order creation and history APIs
+    orders/                Order creation, history and tracking APIs
     admin/products/        Admin product CRUD API
     admin/users/           Admin user/seller role API (approve/disable seller)
     admin/orders/          Admin order-status API

@@ -3,16 +3,12 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserOrders } from "@/lib/data";
 import { formatINR } from "@/lib/format";
+import {
+  OrderStatusBadge,
+  OrderTrackingTimeline,
+} from "@/components/OrderTracking";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-800",
-  paid: "bg-emerald-100 text-emerald-800",
-  shipped: "bg-sky-100 text-sky-800",
-  delivered: "bg-indigo-100 text-indigo-800",
-  cancelled: "bg-red-100 text-red-800",
-};
 
 export default async function OrdersPage() {
   const user = await getCurrentUser();
@@ -42,13 +38,14 @@ export default async function OrdersPage() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${STATUS_STYLES[order.status] ?? "bg-slate-100 text-slate-700"}`}>
-                    {order.status}
-                  </span>
+                  <OrderStatusBadge status={order.status} />
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
                     {order.paymentMethod} · {order.paymentStatus}
                   </span>
                 </div>
+              </div>
+              <div className="mt-5 max-w-md">
+                <OrderTrackingTimeline status={order.status} compact />
               </div>
               <ul className="mt-4 space-y-1.5 text-sm">
                 {order.items.map((item) => (
@@ -71,6 +68,9 @@ export default async function OrdersPage() {
                     </span>
                   )}
                   <span className="font-bold text-slate-900">Total: {formatINR(order.totalInPaise)}</span>
+                  <Link href={`/orders/${order.id}`} className="ml-4 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-medium text-white hover:bg-indigo-700">
+                    Track order
+                  </Link>
                 </span>
               </div>
             </li>

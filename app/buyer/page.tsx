@@ -5,6 +5,7 @@ import { normalizeRole } from "@/lib/roles";
 import { getBuyerOverview } from "@/lib/data";
 import { formatINR } from "@/lib/format";
 import { PanelHeader, PanelLink, StatCard } from "@/components/Panel";
+import { OrderStatusBadge } from "@/components/OrderTracking";
 
 export const dynamic = "force-dynamic";
 
@@ -49,9 +50,12 @@ export default async function BuyerPanelPage() {
               <span>
                 <span className="font-bold text-slate-900">Order #{order.id}</span>
                 <span className="ml-3 text-slate-400">{new Date(order.createdAt).toLocaleDateString("en-IN")}</span>
-                <span className="ml-3 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold capitalize text-slate-700">{order.status}</span>
+                <span className="ml-3"><OrderStatusBadge status={order.status} /></span>
               </span>
-              <span className="font-bold text-slate-900">{formatINR(order.totalInPaise)}</span>
+              <span className="flex items-center gap-4">
+                <span className="font-bold text-slate-900">{formatINR(order.totalInPaise)}</span>
+                <Link href={`/orders/${order.id}`} className="font-medium text-indigo-600 hover:underline">Track order</Link>
+              </span>
             </li>
           ))}
         </ul>
