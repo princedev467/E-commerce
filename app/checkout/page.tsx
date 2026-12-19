@@ -103,9 +103,14 @@ export default function CheckoutPage() {
         <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-8">
           <h1 className="text-2xl font-bold text-emerald-800">Order placed successfully!</h1>
           <p className="mt-2 text-emerald-700">Your order number is <strong>#{orderId}</strong>.</p>
-          <Link href="/orders" className="mt-6 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700">
-            View my orders
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href={`/orders/${orderId}`} className="rounded-lg bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700">
+              Track your order
+            </Link>
+            <Link href="/orders" className="rounded-lg border border-emerald-300 bg-white px-5 py-2.5 font-medium text-emerald-800 hover:bg-emerald-100">
+              View my orders
+            </Link>
+          </div>
         </div>
       </div>
     );

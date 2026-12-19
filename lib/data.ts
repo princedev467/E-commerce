@@ -174,6 +174,39 @@ export async function getUserOrders(userId: number) {
   }));
 }
 
+/**
+ * One order with its items (incl. current product image) for the tracking
+ * page. Returns null when the order does not exist or belongs to another
+ * customer, so order ids cannot be used to view someone else's order;
+ * admins may view any order.
+ */
+export async function getOrderForTracking(
+  orderId: number,
+  userId: number,
+  isAdmin: boolean
+) {
+  const db = getDb();
+  const [order] = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.id, orderId))
+    .limit(1);
+  if (!order || (!isAdmin && order.userId !== userId)) return null;
+  const items = await db
+    .select({
+      id: orderItems.id,
+      productId: orderItems.productId,
+      productName: orderItems.productName,
+      quantity: orderItems.quantity,
+      priceInPaise: orderItems.priceInPaise,
+      imageUrl: products.imageUrl,
+    })
+    .from(orderItems)
+    .leftJoin(products, eq(orderItems.productId, products.id))
+    .where(eq(orderItems.orderId, order.id));
+  return { ...order, items };
+}
+
 export async function getWishlist(userId: number): Promise<ProductWithRating[]> {
   const db = getDb();
   const rows = await db
