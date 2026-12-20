@@ -7,6 +7,7 @@ import {
   OrderStatusBadge,
   OrderTrackingTimeline,
 } from "@/components/OrderTracking";
+import DownloadInvoiceButton from "@/components/DownloadInvoiceButton";
 
 export const dynamic = "force-dynamic";
 
@@ -68,9 +69,12 @@ export default async function OrdersPage() {
                     </span>
                   )}
                   <span className="font-bold text-slate-900">Total: {formatINR(order.totalInPaise)}</span>
-                  <Link href={`/orders/${order.id}`} className="ml-4 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-medium text-white hover:bg-indigo-700">
-                    Track order
-                  </Link>
+                  <span className="ml-4 inline-flex gap-2 align-middle">
+                    <DownloadInvoiceButton orderId={order.id} />
+                    <Link href={`/orders/${order.id}`} className="rounded-lg bg-indigo-600 px-3.5 py-1.5 font-medium text-white hover:bg-indigo-700">
+                      Track order
+                    </Link>
+                  </span>
                 </span>
               </div>
             </li>
