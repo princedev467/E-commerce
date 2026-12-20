@@ -11,6 +11,7 @@ import {
   OrderTrackingTimeline,
 } from "@/components/OrderTracking";
 import { TruckIcon } from "@/components/icons";
+import DownloadInvoiceButton from "@/components/DownloadInvoiceButton";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,10 @@ export default async function OrderTrackingPage({
           <TruckIcon className="h-7 w-7 text-indigo-600" />
           Track order #{order.id}
         </h1>
-        <OrderStatusBadge status={order.status} />
+        <span className="flex items-center gap-2">
+          <OrderStatusBadge status={order.status} />
+          <DownloadInvoiceButton orderId={order.id} />
+        </span>
       </div>
       <p className="mt-1 text-sm text-slate-500">
         Placed {new Date(order.createdAt).toLocaleString("en-IN")} ·{" "}
