@@ -8,6 +8,7 @@ import {
   ChevronDownIcon,
   GridIcon,
   HeartIcon,
+  LocationIcon,
   LogoutIcon,
   SettingsIcon,
   SignInIcon,
@@ -70,6 +71,11 @@ export default function ProfileMenu({ user }: { user: HeaderUser | null }) {
           ? [
               { href: "/orders", label: "My Orders", Icon: BoxIcon },
               { href: "/wishlist", label: "Wishlist", Icon: HeartIcon },
+              {
+                href: "/account/addresses",
+                label: "Saved Addresses",
+                Icon: LocationIcon,
+              },
             ]
           : []),
         {

@@ -99,6 +99,23 @@ export const orderItemSchema = z.object({
   quantity: z.coerce.number().int().min(1).max(99),
 });
 
+/** Shipping fields shared by checkout and the saved address book. */
+export const shippingFields = {
+  fullName: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  address: z.string().trim().min(8, "Address must be at least 8 characters").max(300),
+  city: z.string().trim().min(2, "City must be at least 2 characters").max(60),
+  pincode: z.string().trim().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
+};
+
+/** One saved delivery address in the buyer's address book. */
+export const addressInputSchema = z.object({
+  label: z.string().trim().min(1, "Give this address a label like Home or Office").max(40),
+  ...shippingFields,
+  isDefault: z.boolean().optional().default(false),
+});
+
+export type AddressInput = z.infer<typeof addressInputSchema>;
+
 export const checkoutSchema = z.object({
   items: z.array(orderItemSchema).min(1, "Cart is empty"),
   paymentMethod: z.enum(["card", "upi", "cod"]).default("card"),
@@ -110,10 +127,18 @@ export const checkoutSchema = z.object({
     .max(40)
     .optional()
     .transform((v) => (v ? v.toUpperCase() : undefined)),
-  shippingName: z.string().min(2).max(80),
-  shippingAddress: z.string().min(8).max(300),
-  shippingCity: z.string().min(2).max(60),
-  shippingPincode: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
+  shippingName: shippingFields.fullName,
+  shippingAddress: shippingFields.address,
+  shippingCity: shippingFields.city,
+  shippingPincode: shippingFields.pincode,
+  // When set, checkout also saves this shipping address to the buyer's
+  // address book under this label (skipped if an identical one exists).
+  saveAddressLabel: z
+    .string()
+    .trim()
+    .max(40)
+    .optional()
+    .transform((v) => (v ? v : undefined)),
 });
 
 /** Admin: change a user's role (approve/disable seller, promote admin). */
