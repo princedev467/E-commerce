@@ -124,6 +124,37 @@ export const wishlists = pgTable(
   (table) => [uniqueIndex("wishlists_user_product_idx").on(table.userId, table.productId)]
 );
 
+/**
+ * A buyer's saved delivery address (address book). Exactly one address
+ * per buyer may be the default — enforced by the partial unique index
+ * below and by lib/addresses clearing the old default in the same
+ * transaction. Orders keep their own copy of the shipping fields, so
+ * editing or deleting a saved address never changes a past order.
+ */
+export const savedAddresses = pgTable(
+  "saved_addresses",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // Short name the buyer gives the address, e.g. "Home" or "Office".
+    label: text("label").notNull(),
+    fullName: text("full_name").notNull(),
+    address: text("address").notNull(),
+    city: text("city").notNull(),
+    pincode: text("pincode").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("saved_addresses_one_default_idx")
+      .on(table.userId)
+      .where(sql`${table.isDefault}`),
+  ]
+);
+
 export const reviews = pgTable("reviews", {
   id: serial("id").primaryKey(),
   productId: integer("product_id")
@@ -168,6 +199,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   orders: many(orders),
   reviews: many(reviews),
   wishlists: many(wishlists),
+  savedAddresses: many(savedAddresses),
   products: many(products),
 }));
 
@@ -202,6 +234,13 @@ export const wishlistsRelations = relations(wishlists, ({ one }) => ({
   }),
 }));
 
+export const savedAddressesRelations = relations(savedAddresses, ({ one }) => ({
+  user: one(users, {
+    fields: [savedAddresses.userId],
+    references: [users.id],
+  }),
+}));
+
 export const reviewsRelations = relations(reviews, ({ one }) => ({
   product: one(products, {
     fields: [reviews.productId],
@@ -217,3 +256,4 @@ export type OrderItem = typeof orderItems.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
 export type WishlistItem = typeof wishlists.$inferSelect;
 export type Coupon = typeof coupons.$inferSelect;
+export type SavedAddress = typeof savedAddresses.$inferSelect;

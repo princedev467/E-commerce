@@ -7,6 +7,7 @@ import { normalizeRole } from "@/lib/roles";
 import { findUsableCoupon } from "@/lib/coupons";
 import { getUserOrders } from "@/lib/data";
 import { checkoutSchema } from "@/lib/validation";
+import { saveAddressFromCheckout } from "@/lib/addresses";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -142,6 +143,21 @@ export async function POST(request: Request) {
           ]
         : []),
     ]);
+
+    // "Save this address for next time" — best effort only: a full or
+    // duplicate address book must never fail a placed order.
+    if (data.saveAddressLabel) {
+      try {
+        await saveAddressFromCheckout(user.id, data.saveAddressLabel, {
+          fullName: data.shippingName,
+          address: data.shippingAddress,
+          city: data.shippingCity,
+          pincode: data.shippingPincode,
+        });
+      } catch (err) {
+        console.error("Saving checkout address failed:", err);
+      }
+    }
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {

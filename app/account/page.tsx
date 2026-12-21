@@ -29,7 +29,10 @@ export default async function AccountPage() {
       <div className="mt-5 flex gap-3">
         <Link href={panelPathForRole(role)} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">{ROLE_LABELS[role]} panel</Link>
         {role === "buyer" && (
-          <Link href="/orders" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-indigo-500">View orders</Link>
+          <>
+            <Link href="/orders" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-indigo-500">View orders</Link>
+            <Link href="/account/addresses" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-indigo-500">Saved addresses</Link>
+          </>
         )}
       </div>
     </div>

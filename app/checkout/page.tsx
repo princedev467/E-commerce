@@ -4,6 +4,30 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
 import { formatINR } from "@/lib/format";
+import type { SavedAddress } from "@/db/schema";
+
+interface ShippingForm {
+  shippingName: string;
+  shippingAddress: string;
+  shippingCity: string;
+  shippingPincode: string;
+}
+
+const emptyShipping: ShippingForm = {
+  shippingName: "",
+  shippingAddress: "",
+  shippingCity: "",
+  shippingPincode: "",
+};
+
+function shippingFromSaved(address: SavedAddress): ShippingForm {
+  return {
+    shippingName: address.fullName,
+    shippingAddress: address.address,
+    shippingCity: address.city,
+    shippingPincode: address.pincode,
+  };
+}
 
 export default function CheckoutPage() {
   const { items, totalInPaise, clear } = useCart();
@@ -19,6 +43,14 @@ export default function CheckoutPage() {
   } | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  // Saved address chosen for this order, or "new" for a typed address.
+  const [selectedAddressId, setSelectedAddressId] = useState<
+    number | "new"
+  >("new");
+  const [shipping, setShipping] = useState<ShippingForm>(emptyShipping);
+  const [saveAddress, setSaveAddress] = useState(false);
+  const [saveLabel, setSaveLabel] = useState("");
 
   const discountInPaise = appliedCoupon?.discountInPaise ?? 0;
   const payableInPaise = totalInPaise - discountInPaise;
@@ -63,7 +95,42 @@ export default function CheckoutPage() {
         else setCheckingAuth(false);
       })
       .catch(() => setCheckingAuth(false));
+    // Pre-select the buyer's default saved address, if they have one.
+    fetch("/api/addresses")
+      .then((r) => (r.ok ? r.json() : { addresses: [] }))
+      .then((data) => {
+        const addresses: SavedAddress[] = data.addresses ?? [];
+        setSavedAddresses(addresses);
+        const preferred =
+          addresses.find((a) => a.isDefault) ?? addresses[0];
+        if (preferred) {
+          setSelectedAddressId(preferred.id);
+          setShipping(shippingFromSaved(preferred));
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  function chooseSavedAddress(address: SavedAddress) {
+    setSelectedAddressId(address.id);
+    setShipping(shippingFromSaved(address));
+    setSaveAddress(false);
+  }
+
+  function chooseNewAddress() {
+    setSelectedAddressId("new");
+    setShipping(emptyShipping);
+  }
+
+  // Offer "save for next time" for a typed address, or when the buyer
+  // edited the fields away from the saved address they picked.
+  const selectedSaved = savedAddresses.find(
+    (a) => a.id === selectedAddressId
+  );
+  const shippingDiffersFromSaved =
+    !selectedSaved ||
+    JSON.stringify(shipping) !==
+      JSON.stringify(shippingFromSaved(selectedSaved));
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,10 +141,11 @@ export default function CheckoutPage() {
       items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       paymentMethod: String(form.get("paymentMethod")),
       couponCode: appliedCoupon?.code,
-      shippingName: String(form.get("shippingName")),
-      shippingAddress: String(form.get("shippingAddress")),
-      shippingCity: String(form.get("shippingCity")),
-      shippingPincode: String(form.get("shippingPincode")),
+      ...shipping,
+      saveAddressLabel:
+        saveAddress && shippingDiffersFromSaved
+          ? saveLabel.trim() || "Home"
+          : undefined,
     };
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -138,12 +206,126 @@ export default function CheckoutPage() {
         {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
         <h2 className="mt-6 font-semibold text-slate-800">Shipping details</h2>
+        {savedAddresses.length > 0 && (
+          <div className="mt-3 space-y-2 text-sm">
+            {savedAddresses.map((address) => (
+              <label
+                key={address.id}
+                className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 ${
+                  selectedAddressId === address.id
+                    ? "border-indigo-400 bg-indigo-50"
+                    : "border-slate-200"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="savedAddress"
+                  checked={selectedAddressId === address.id}
+                  onChange={() => chooseSavedAddress(address)}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="font-medium text-slate-800">
+                    {address.label}
+                  </span>
+                  {address.isDefault && (
+                    <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                      Default
+                    </span>
+                  )}
+                  <span className="block text-slate-500">
+                    {address.fullName}, {address.address}, {address.city} —{" "}
+                    {address.pincode}
+                  </span>
+                </span>
+              </label>
+            ))}
+            <label
+              className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${
+                selectedAddressId === "new"
+                  ? "border-indigo-400 bg-indigo-50"
+                  : "border-slate-200"
+              }`}
+            >
+              <input
+                type="radio"
+                name="savedAddress"
+                checked={selectedAddressId === "new"}
+                onChange={chooseNewAddress}
+              />
+              <span className="font-medium text-slate-800">
+                Use a new address
+              </span>
+            </label>
+            <Link
+              href="/account/addresses"
+              className="inline-block text-xs font-medium text-indigo-600 hover:text-indigo-800"
+            >
+              Manage saved addresses
+            </Link>
+          </div>
+        )}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <input name="shippingName" required placeholder="Full name" className={inputClass} />
-          <input name="shippingPincode" required pattern="[0-9]{6}" placeholder="PIN code (6 digits)" className={inputClass} />
-          <input name="shippingAddress" required placeholder="Address (house, street, area)" className={`${inputClass} sm:col-span-2`} />
-          <input name="shippingCity" required placeholder="City" className={inputClass} />
+          <input
+            value={shipping.shippingName}
+            onChange={(e) =>
+              setShipping({ ...shipping, shippingName: e.target.value })
+            }
+            required
+            placeholder="Full name"
+            className={inputClass}
+          />
+          <input
+            value={shipping.shippingPincode}
+            onChange={(e) =>
+              setShipping({ ...shipping, shippingPincode: e.target.value })
+            }
+            required
+            pattern="[0-9]{6}"
+            inputMode="numeric"
+            placeholder="PIN code (6 digits)"
+            className={inputClass}
+          />
+          <input
+            value={shipping.shippingAddress}
+            onChange={(e) =>
+              setShipping({ ...shipping, shippingAddress: e.target.value })
+            }
+            required
+            placeholder="Address (house, street, area)"
+            className={`${inputClass} sm:col-span-2`}
+          />
+          <input
+            value={shipping.shippingCity}
+            onChange={(e) =>
+              setShipping({ ...shipping, shippingCity: e.target.value })
+            }
+            required
+            placeholder="City"
+            className={inputClass}
+          />
         </div>
+        {shippingDiffersFromSaved && (
+          <div className="mt-3 text-sm">
+            <label className="flex items-center gap-2 text-slate-700">
+              <input
+                type="checkbox"
+                checked={saveAddress}
+                onChange={(e) => setSaveAddress(e.target.checked)}
+              />
+              Save this address for next time
+            </label>
+            {saveAddress && (
+              <input
+                value={saveLabel}
+                onChange={(e) => setSaveLabel(e.target.value)}
+                maxLength={40}
+                placeholder="Label (e.g. Home, Office)"
+                className={`${inputClass} mt-2 sm:max-w-xs`}
+              />
+            )}
+          </div>
+        )}
 
         <h2 className="mt-6 font-semibold text-slate-800">Payment method</h2>
         <div className="mt-3 space-y-2 text-sm">
