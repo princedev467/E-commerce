@@ -1,17 +1,65 @@
 import { z } from "zod";
 
+/** Account fields shared by sign-up and the profile page. */
+const nameField = z
+  .string()
+  .trim()
+  .min(2, "Name must be at least 2 characters")
+  .max(80);
+const emailField = z
+  .string()
+  .trim()
+  .email("Enter a valid email address")
+  .max(254);
+const newPasswordField = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(100);
+const currentPasswordField = z.string().min(1, "Enter your current password").max(100);
+
 export const signupSchema = z.object({
   // Account type chosen at sign-up; admin can never be self-selected.
   accountType: z.enum(["buyer", "seller"]).optional().default("buyer"),
-  name: z.string().min(2, "Name must be at least 2 characters").max(80),
-  email: z.string().email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters").max(100),
+  name: nameField,
+  email: emailField,
+  password: newPasswordField,
 });
 
 export const signinSchema = z.object({
-  email: z.string().email("Enter a valid email address"),
+  email: emailField,
   password: z.string().min(1, "Password is required"),
 });
+
+/**
+ * Edit profile (name + email). Changing the email also requires the
+ * current password — enforced in lib/profile, which knows the account's
+ * present email; a name-only change needs no password.
+ */
+export const profileUpdateSchema = z.object({
+  name: nameField,
+  email: emailField,
+  currentPassword: z.string().max(100).optional().default(""),
+});
+
+export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
+
+/** Change password: current password plus a different new one, confirmed. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: currentPasswordField,
+    newPassword: newPasswordField,
+    confirmPassword: z.string().min(1, "Confirm your new password").max(100),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    message: "New password must be different from your current password",
+    path: ["newPassword"],
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export const productQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),

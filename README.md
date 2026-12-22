@@ -33,6 +33,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Order tracking (`/orders/[id]`) — placed → payment confirmed → shipped → delivered timeline from the order's live database status (cancelled orders show a cancelled notice; no delivery dates are invented), delivery address, payment method/status with cash-on-delivery amount due, itemised totals with coupon saving; compact progress + Track order links in order history and the buyer panel, Track your order after checkout; only the customer who placed the order (or an admin) can view it, via the page and `GET /api/orders/[id]` | ✅ Completed |
 | Downloadable invoice — one-click PDF invoice for any order from order history and the tracking page (`GET /api/orders/[id]/invoice`), generated server-side from the order's live database row with no extra dependency: ShopSphere branding, invoice number derived from the order, billed/delivered-to address, payment method/status with cash-on-delivery amount due, itemised lines, coupon saving and total (cancelled orders are marked cancelled); only the customer who placed the order (or an admin) can download it | ✅ Completed |
 | Saved address book — buyers save up to 10 delivery addresses with labels (Home, Office, …) at `/account/addresses` (add / edit / delete, one default address, deleting the default promotes the next most recent); checkout pre-selects the default saved address, lets the buyer pick another saved address or type a new one, and can save a new checkout address for next time; past orders keep their own copy of the shipping details, and every address is private to its owner (`/api/addresses`) | ✅ Completed |
+| User profile page (`/account`, every role) — initials avatar, role and member-since summary (buyers also see their order count), edit name and email (changing the email requires the current password and an address no other account uses; the session is re-issued with the new email), and change password (current password verified, new password confirmed and must differ); updates are scoped to the signed-in user (`PATCH /api/account/profile`, `PATCH /api/account/password`), header name refreshes after saving | ✅ Completed |
 | Product reviews & ratings (authenticated users, average rating on cards) | ✅ Completed |
 | Wishlist (save products for later, heart toggle on cards & product pages, dedicated wishlist page) | ✅ Completed |
 | Coupon / discount codes at checkout (percent & flat codes, minimum order, discount cap, usage limit, expiry; validated server-side and recorded on the order) | ✅ Completed |
@@ -146,7 +147,7 @@ app/
   signin/  signup/         Authentication pages
   orders/                  Order history and per-order tracking page (/orders/[id])
   wishlist/                Saved products (wishlist)
-  account/                 Account profile and saved address book (/account/addresses)
+  account/                 User profile page (edit name/email, change password) and saved address book (/account/addresses)
   admin/                   Admin management: sellers, revenue, users, orders, coupons, products (admin role only)
   api/
     products/              Product list, detail and reviews APIs
@@ -156,6 +157,7 @@ app/
     search/                Search suggestions API (live autocomplete results)
     orders/                Order creation, history and tracking APIs
     addresses/             Saved address book APIs (list, add, edit, default, delete)
+    account/               Profile APIs (edit name/email, change password)
     admin/products/        Admin product CRUD API
     admin/users/           Admin user/seller role API (approve/disable seller)
     admin/orders/          Admin order-status API
