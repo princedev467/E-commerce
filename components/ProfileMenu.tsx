@@ -83,7 +83,7 @@ export default function ProfileMenu({ user }: { user: HeaderUser | null }) {
           label: `${ROLE_LABELS[role!]} Panel`,
           Icon: GridIcon,
         },
-        { href: "/account", label: "Settings", Icon: SettingsIcon },
+        { href: "/account#settings", label: "Settings", Icon: SettingsIcon },
       ]
     : [
         { href: "/signin", label: "Sign in", Icon: SignInIcon },
