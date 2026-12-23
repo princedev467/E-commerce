@@ -168,6 +168,31 @@ export const reviews = pgTable("reviews", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+/**
+ * One buyer's "helpful" vote on a review. The unique index means a
+ * buyer can vote for a review at most once (clicking again removes
+ * the vote); votes disappear with the review or the voter.
+ */
+export const reviewHelpfulVotes = pgTable(
+  "review_helpful_votes",
+  {
+    id: serial("id").primaryKey(),
+    reviewId: integer("review_id")
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("review_helpful_votes_review_user_idx").on(
+      table.reviewId,
+      table.userId
+    ),
+  ]
+);
+
 export const couponTypeEnum = pgEnum("coupon_type", ["percent", "flat"]);
 
 export const coupons = pgTable(
@@ -200,6 +225,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),
   wishlists: many(wishlists),
   savedAddresses: many(savedAddresses),
+  reviewHelpfulVotes: many(reviewHelpfulVotes),
   products: many(products),
 }));
 
@@ -241,7 +267,8 @@ export const savedAddressesRelations = relations(savedAddresses, ({ one }) => ({
   }),
 }));
 
-export const reviewsRelations = relations(reviews, ({ one }) => ({
+export const reviewsRelations = relations(reviews, ({ one, many }) => ({
+  helpfulVotes: many(reviewHelpfulVotes),
   product: one(products, {
     fields: [reviews.productId],
     references: [products.id],
@@ -256,4 +283,19 @@ export type OrderItem = typeof orderItems.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
 export type WishlistItem = typeof wishlists.$inferSelect;
 export type Coupon = typeof coupons.$inferSelect;
+export const reviewHelpfulVotesRelations = relations(
+  reviewHelpfulVotes,
+  ({ one }) => ({
+    review: one(reviews, {
+      fields: [reviewHelpfulVotes.reviewId],
+      references: [reviews.id],
+    }),
+    user: one(users, {
+      fields: [reviewHelpfulVotes.userId],
+      references: [users.id],
+    }),
+  })
+);
+
+export type ReviewHelpfulVote = typeof reviewHelpfulVotes.$inferSelect;
 export type SavedAddress = typeof savedAddresses.$inferSelect;

@@ -5,10 +5,10 @@ import { products, reviews } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
 import { getProductReviews } from "@/lib/data";
-import { reviewSchema } from "@/lib/validation";
+import { reviewSchema, reviewSortSchema } from "@/lib/validation";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
@@ -16,9 +16,16 @@ export async function GET(
   if (!Number.isInteger(productId) || productId <= 0) {
     return NextResponse.json({ error: "Invalid product id" }, { status: 400 });
   }
+  const sort = reviewSortSchema.safeParse(
+    new URL(request.url).searchParams.get("sort") ?? undefined
+  );
+  if (!sort.success) {
+    return NextResponse.json({ error: "Invalid sort" }, { status: 400 });
+  }
   try {
-    const list = await getProductReviews(productId);
-    return NextResponse.json({ reviews: list });
+    const viewer = await getCurrentUser().catch(() => null);
+    const list = await getProductReviews(productId, sort.data, viewer?.id);
+    return NextResponse.json({ reviews: list, sort: sort.data });
   } catch {
     return NextResponse.json({ error: "Failed to load reviews" }, { status: 500 });
   }

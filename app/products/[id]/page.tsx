@@ -11,27 +11,37 @@ import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
 import ProductShowcase from "@/components/ProductShowcase";
 import { getProductGalleryImages } from "@/lib/product-gallery";
 import ReviewForm from "@/components/ReviewForm";
+import ReviewList from "@/components/ReviewList";
+import { getCurrentUser } from "@/lib/auth";
+import { normalizeRole } from "@/lib/roles";
+import { reviewSortSchema } from "@/lib/validation";
 import DbSetupNotice from "@/components/DbSetupNotice";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ reviewSort?: string }>;
 }) {
   const { id } = await params;
+  const { reviewSort } = await searchParams;
+  const sort = reviewSortSchema.safeParse(reviewSort).data ?? "helpful";
   const productId = Number(id);
   if (!Number.isInteger(productId) || productId <= 0) notFound();
 
   let product: Awaited<ReturnType<typeof getProductById>> = null;
   let reviews: Awaited<ReturnType<typeof getProductReviews>> = [];
   let related: Awaited<ReturnType<typeof getProducts>> = [];
+  let viewer: Awaited<ReturnType<typeof getCurrentUser>> = null;
   try {
     product = await getProductById(productId);
     if (product) {
+      viewer = await getCurrentUser().catch(() => null);
       const [productReviews, sameCategory] = await Promise.all([
-        getProductReviews(productId),
+        getProductReviews(productId, sort, viewer?.id),
         getProducts({ category: product.category }),
       ]);
       reviews = productReviews;
@@ -112,20 +122,19 @@ export default async function ProductDetailPage({
         {reviews.length === 0 ? (
           <p className="mt-3 text-slate-500">No reviews yet - be the first to review this product.</p>
         ) : (
-          <ul className="mt-4 space-y-4">
-            {reviews.map((review) => (
-              <li key={review.id} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">{review.userName}</span>
-                  <span className="text-xs text-slate-400">
-                    {new Date(review.createdAt).toLocaleDateString("en-IN")}
-                  </span>
-                </div>
-                <div className="mt-1"><Stars rating={review.rating} /></div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{review.comment}</p>
-              </li>
-            ))}
-          </ul>
+          <ReviewList
+            key={`${sort}-${reviews.length}`}
+            productId={product.id}
+            sort={sort}
+            viewer={{
+              signedIn: viewer !== null,
+              canVote: viewer !== null && normalizeRole(viewer.role) === "buyer",
+            }}
+            reviews={reviews.map((review) => ({
+              ...review,
+              createdAt: new Date(review.createdAt).toISOString(),
+            }))}
+          />
         )}
         <ReviewForm productId={product.id} />
       </section>

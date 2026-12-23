@@ -138,6 +138,21 @@ export const reviewSchema = z.object({
   comment: z.string().min(3, "Review must be at least 3 characters").max(1000),
 });
 
+/** How the reviews on a product page can be ordered. */
+export const REVIEW_SORT_OPTIONS = [
+  { value: "helpful", label: "Most helpful" },
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "highest", label: "Highest rated" },
+  { value: "lowest", label: "Lowest rated" },
+] as const;
+
+export const reviewSortSchema = z
+  .enum(["helpful", "newest", "oldest", "highest", "lowest"])
+  .default("helpful");
+
+export type ReviewSort = z.infer<typeof reviewSortSchema>;
+
 export const wishlistSchema = z.object({
   productId: z.coerce.number().int().positive(),
 });

@@ -8,8 +8,10 @@ import {
   wishlists,
   users,
   coupons,
+  reviewHelpfulVotes,
   type Product,
 } from "@/db/schema";
+import type { ReviewSort } from "@/lib/validation";
 
 export interface ProductWithRating extends Product {
   averageRating: number;
@@ -133,8 +135,27 @@ export async function getProductById(
   return rated;
 }
 
-export async function getProductReviews(productId: number) {
+/**
+ * Reviews for one product with their helpful-vote counts, in the
+ * order the shopper picked (most helpful by default, newest breaks
+ * ties). When a viewer is signed in, each row also says whether they
+ * already voted and whether the review is their own, so the page can
+ * show the right button state without a second query.
+ */
+export async function getProductReviews(
+  productId: number,
+  sort: ReviewSort = "helpful",
+  viewerId?: number
+) {
   const db = getDb();
+  const helpfulCount = count(reviewHelpfulVotes.id);
+  const orderBy = {
+    helpful: [desc(helpfulCount), desc(reviews.createdAt)],
+    newest: [desc(reviews.createdAt)],
+    oldest: [asc(reviews.createdAt)],
+    highest: [desc(reviews.rating), desc(helpfulCount), desc(reviews.createdAt)],
+    lowest: [asc(reviews.rating), desc(helpfulCount), desc(reviews.createdAt)],
+  }[sort];
   return db
     .select({
       id: reviews.id,
@@ -142,11 +163,19 @@ export async function getProductReviews(productId: number) {
       comment: reviews.comment,
       createdAt: reviews.createdAt,
       userName: users.name,
+      helpfulCount,
+      votedByViewer: sql<boolean>`coalesce(bool_or(${reviewHelpfulVotes.userId} = ${viewerId ?? -1}), false)`,
+      isOwn: sql<boolean>`${reviews.userId} = ${viewerId ?? -1}`,
     })
     .from(reviews)
     .innerJoin(users, eq(reviews.userId, users.id))
+    .leftJoin(
+      reviewHelpfulVotes,
+      eq(reviewHelpfulVotes.reviewId, reviews.id)
+    )
     .where(eq(reviews.productId, productId))
-    .orderBy(desc(reviews.createdAt));
+    .groupBy(reviews.id, users.name)
+    .orderBy(...orderBy);
 }
 
 export async function getUserOrders(userId: number) {
