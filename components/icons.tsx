@@ -145,6 +145,14 @@ export function DownloadIcon(props: IconProps) {
   );
 }
 
+export function ThumbsUpIcon({ filled = false, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...base({ fill: filled ? "currentColor" : "none", ...props })}>
+      <path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3Zm0 0 4.2-7.2c1.6 0 2.8 1.2 2.8 2.7L13.4 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7" />
+    </svg>
+  );
+}
+
 export function TruckIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
