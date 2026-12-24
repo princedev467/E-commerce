@@ -39,6 +39,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Coupon / discount codes at checkout (percent & flat codes, minimum order, discount cap, usage limit, expiry; validated server-side and recorded on the order) | ✅ Completed |
 | Product image gallery (main image with hover zoom, thumbnails, previous/next arrows, keyboard navigation and image counter on the product page; extra views editable in admin, seed products get detail-crop views) | ✅ Completed |
 | Recently viewed products (last 8 products you opened, shown on the home page and product pages, works without signing in, with a clear-history option) | ✅ Completed |
+| Product comparison — pick up to 4 products with the compare icon on any card or the Compare button on a product page (kept on the device, no sign-in needed); a floating tray shows your picks, and `/compare?ids=…` shows them side by side with live price (lowest highlighted), rating, category, stock, colours and description, plus add-to-cart per product; the comparison URL can be shared, and comparing across categories is flagged | ✅ Completed |
 | Seller product management — sellers add products (title, description, price, category, stock) with multiple showcase images (upload or paste URLs, first image is the main one) and colour variants (swatch + optional image per colour; choosing a colour on the product page shows its image, swatches appear on product cards), and see / edit / delete only their own products and prices in the seller panel; products in past orders cannot be deleted (set stock to 0 instead) | ✅ Completed |
 | Admin product management (create / edit / delete any product, incl. images and colour variants, admin role only; shares one product-manager form and CRUD implementation with the seller panel) | ✅ Completed |
 | Admin management — revenue by seller (plus store products, excluding cancelled orders), users & sellers (search, approve a buyer as seller, disable a seller back to buyer, manage admin access; an admin cannot change their own role), order management (latest orders with buyer/items/total, status changes buyers see in their history) and coupon management (create percent/flat codes with minimum order, cap, usage limit and expiry, switch on/off, delete) | ✅ Completed |
@@ -142,6 +143,7 @@ app/
   page.tsx                 Home page (hero, categories, featured products)
   products/                Product listing (filters) and product detail + reviews
   search/                  Dedicated search page (5 cards per row, relevance ranking, recent searches)
+  compare/                 Product comparison page (up to 4 products side by side, shareable ?ids= URL)
   cart/                    Shopping cart page
   checkout/                Checkout flow
   signin/  signup/         Authentication pages

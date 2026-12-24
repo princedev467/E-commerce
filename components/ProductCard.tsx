@@ -8,6 +8,7 @@ import type { ColourVariant } from "@/db/schema";
 import { discountPercent, formatINR } from "@/lib/format";
 import AddToCartButton from "./AddToCartButton";
 import WishlistButton from "./WishlistButton";
+import CompareButton from "./CompareButton";
 import ColourSwatches from "./ColourSwatches";
 import { StarIcon } from "./icons";
 
@@ -110,8 +111,15 @@ export default function ProductCard({
           ) : null}
         </span>
       </Link>
-      <div className="absolute right-2 top-2 z-10">
+      <div className="absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">
         <WishlistButton productId={product.id} onRemoved={onWishlistRemoved} />
+        <CompareButton
+          product={{
+            id: product.id,
+            name: product.name,
+            imageUrl: product.imageUrl,
+          }}
+        />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-indigo-600">

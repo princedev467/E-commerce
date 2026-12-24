@@ -153,6 +153,15 @@ export function ThumbsUpIcon({ filled = false, ...props }: IconProps & { filled?
   );
 }
 
+export function CompareIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 3v18M16 3v18" />
+      <path d="M3 8h5M3 16h5M16 8h5M16 16h5" />
+    </svg>
+  );
+}
+
 export function TruckIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

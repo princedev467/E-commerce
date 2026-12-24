@@ -136,6 +136,27 @@ export async function getProductById(
 }
 
 /**
+ * Products for the comparison page, in the order the shopper picked
+ * them (the ?ids= order). Ids that no longer exist are simply left
+ * out. One query plus the shared ratings query — no per-product N+1.
+ */
+export async function getProductsByIds(
+  ids: number[]
+): Promise<ProductWithRating[]> {
+  if (ids.length === 0) return [];
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(products)
+    .where(inArray(products.id, ids));
+  const rated = await withRatings(rows);
+  const byId = new Map(rated.map((p) => [p.id, p]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((p): p is ProductWithRating => p !== undefined);
+}
+
+/**
  * Reviews for one product with their helpful-vote counts, in the
  * order the shopper picked (most helpful by default, newest breaks
  * ties). When a viewer is signed in, each row also says whether they
