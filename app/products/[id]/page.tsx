@@ -4,6 +4,7 @@ import { getProductById, getProductReviews, getProducts } from "@/lib/data";
 import { discountPercent, formatINR } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import WishlistButton from "@/components/WishlistButton";
+import CompareButton from "@/components/CompareButton";
 import ProductCard, { Stars } from "@/components/ProductCard";
 import { PRODUCT_GRID_CLASS } from "@/components/ProductGrid";
 import RecentlyViewed from "@/components/RecentlyViewed";
@@ -111,6 +112,14 @@ export default async function ProductDetailPage({
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <AddToCartButton product={product} />
             <WishlistButton productId={product.id} showLabel />
+            <CompareButton
+              showLabel
+              product={{
+                id: product.id,
+                name: product.name,
+                imageUrl: product.imageUrl,
+              }}
+            />
           </div>
         </div>
       </div>

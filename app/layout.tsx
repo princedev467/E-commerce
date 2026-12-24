@@ -3,6 +3,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import CompareTray from "@/components/CompareTray";
 import { STORE } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <CompareTray />
         </CartProvider>
       </body>
     </html>
