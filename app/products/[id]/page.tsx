@@ -17,6 +17,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
 import { reviewSortSchema } from "@/lib/validation";
 import DbSetupNotice from "@/components/DbSetupNotice";
+import { stockLabel, stockState } from "@/lib/stock";
 
 export const dynamic = "force-dynamic";
 
@@ -106,8 +107,18 @@ export default async function ProductDetailPage({
                 </>
               )}
           </p>
-          <p className={`mt-2 text-sm font-medium ${product.stock > 0 ? "text-emerald-600" : "text-red-600"}`}>
-            {product.stock > 0 ? `In stock (${product.stock} available)` : "Out of stock"}
+          <p
+            className={`mt-2 text-sm font-medium ${
+              stockState(product.stock) === "out-of-stock"
+                ? "text-red-600"
+                : stockState(product.stock) === "low-stock"
+                  ? "text-amber-600"
+                  : "text-emerald-600"
+            }`}
+          >
+            {stockLabel(product.stock)}
+            {stockState(product.stock) === "out-of-stock" &&
+              " — browse the related products below for alternatives."}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <AddToCartButton product={product} />

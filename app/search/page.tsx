@@ -16,6 +16,7 @@ interface SearchParams {
   category?: string;
   minPrice?: string;
   maxPrice?: string;
+  inStock?: string;
   sort?: string;
 }
 
@@ -50,7 +51,10 @@ export default async function SearchPage({
   const query = (params.q ?? params.search ?? "").trim();
   const sort = parseSort(params.sort, query ? "relevance" : "newest");
   const hasFilters = Boolean(
-    params.category || params.minPrice || params.maxPrice
+    params.category ||
+      params.minPrice ||
+      params.maxPrice ||
+      params.inStock === "1"
   );
 
   let products: Awaited<ReturnType<typeof getProducts>> = [];
@@ -64,6 +68,7 @@ export default async function SearchPage({
             category: params.category,
             minPrice: params.minPrice ? Number(params.minPrice) : undefined,
             maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
+            inStockOnly: params.inStock === "1",
             sort,
           })
         : getProducts({ featuredOnly: true, sort: "rating" }),
@@ -127,6 +132,7 @@ export default async function SearchPage({
           category: params.category,
           minPrice: params.minPrice,
           maxPrice: params.maxPrice,
+          inStockOnly: params.inStock === "1",
           sort,
         }}
         categories={categories}

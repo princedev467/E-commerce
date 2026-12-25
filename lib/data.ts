@@ -12,6 +12,7 @@ import {
   type Product,
 } from "@/db/schema";
 import type { ReviewSort } from "@/lib/validation";
+import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
 
 export interface ProductWithRating extends Product {
   averageRating: number;
@@ -25,6 +26,8 @@ export interface ProductFilters {
   maxPrice?: number; // rupees
   sort?: "relevance" | "newest" | "price-asc" | "price-desc" | "rating" | "name";
   featuredOnly?: boolean;
+  /** Hide out-of-stock products (stock = 0). */
+  inStockOnly?: boolean;
 }
 
 async function withRatings(rows: Product[]): Promise<ProductWithRating[]> {
@@ -91,6 +94,7 @@ export async function getProducts(
   if (filters.maxPrice !== undefined)
     conditions.push(lte(products.priceInPaise, Math.round(filters.maxPrice * 100)));
   if (filters.featuredOnly) conditions.push(eq(products.featured, true));
+  if (filters.inStockOnly) conditions.push(gte(products.stock, 1));
 
   const orderBy =
     filters.sort === "price-asc"
@@ -154,6 +158,23 @@ export async function getProductsByIds(
   return ids
     .map((id) => byId.get(id))
     .filter((p): p is ProductWithRating => p !== undefined);
+}
+
+/**
+ * Live stock for a set of product ids in one query — the cart and
+ * checkout check this before order placement. Ids that no longer
+ * exist are absent from the returned map.
+ */
+export async function getProductStock(
+  ids: number[]
+): Promise<Record<number, number>> {
+  if (ids.length === 0) return {};
+  const db = getDb();
+  const rows = await db
+    .select({ id: products.id, stock: products.stock })
+    .from(products)
+    .where(inArray(products.id, ids));
+  return Object.fromEntries(rows.map((row) => [row.id, row.stock]));
 }
 
 /**
@@ -349,7 +370,7 @@ export async function getSellerDashboard(sellerId: number) {
     unitsSold: liveSales.reduce((sum, s) => sum + s.quantity, 0),
     salesOrderCount: new Set(liveSales.map((s) => s.orderId)).size,
     stockUnits: ownProducts.reduce((sum, p) => sum + p.stock, 0),
-    lowStockCount: ownProducts.filter((p) => p.stock <= 5).length,
+    lowStockCount: ownProducts.filter((p) => p.stock <= LOW_STOCK_THRESHOLD).length,
   };
 }
 

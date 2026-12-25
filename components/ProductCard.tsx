@@ -11,9 +11,7 @@ import WishlistButton from "./WishlistButton";
 import CompareButton from "./CompareButton";
 import ColourSwatches from "./ColourSwatches";
 import { StarIcon } from "./icons";
-
-/** Stock at or below this shows an "Only N left" badge on the card. */
-const LOW_STOCK_THRESHOLD = 5;
+import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
 
 /** Five SVG stars with partial fill for fractional ratings. */
 export function Stars({ rating }: { rating: number }) {

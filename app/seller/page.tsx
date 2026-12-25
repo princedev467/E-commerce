@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
 import { getCategories, getSellerDashboard } from "@/lib/data";
 import { formatINR } from "@/lib/format";
+import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
 import { PanelHeader, PanelLink, StatCard } from "@/components/Panel";
 import ProductManager from "@/components/ProductManager";
 
@@ -31,7 +32,7 @@ export default async function SellerPanelPage() {
         <StatCard label="My products" value={String(d.products.length)} hint={`${d.stockUnits} units in stock`} />
         <StatCard label="Revenue" value={formatINR(d.revenueInPaise)} hint="Excludes cancelled orders" />
         <StatCard label="Units sold" value={String(d.unitsSold)} hint={`Across ${d.salesOrderCount} order(s)`} />
-        <StatCard label="Low stock" value={String(d.lowStockCount)} hint="Products with 5 or fewer units" />
+        <StatCard label="Low stock" value={String(d.lowStockCount)} hint={`Products with ${LOW_STOCK_THRESHOLD} or fewer units`} />
       </div>
 
       <h2 className="mt-8 text-lg font-bold text-slate-900">My products</h2>

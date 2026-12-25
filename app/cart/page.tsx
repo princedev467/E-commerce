@@ -3,10 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
+import { useCartStock } from "@/components/useCartStock";
 import { formatINR } from "@/lib/format";
+import {
+  cartStockIssueLabel,
+  stockState,
+} from "@/lib/stock";
 
 export default function CartPage() {
   const { items, totalInPaise, setQuantity, removeItem, clear } = useCart();
+  const { issues, liveStock } = useCartStock();
+  const issueById = new Map(issues.map((i) => [i.productId, i]));
 
   if (items.length === 0) {
     return (
@@ -26,6 +33,16 @@ export default function CartPage() {
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <section>
         <h1 className="text-2xl font-bold text-slate-900">Shopping cart</h1>
+        {issues.length > 0 && (
+          <div role="alert" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">Stock has changed since you added these items:</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {issues.map((issue) => (
+                <li key={issue.productId}>{cartStockIssueLabel(issue)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <ul className="mt-6 space-y-4">
           {items.map((item) => (
             <li key={item.productId} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4">
@@ -37,11 +54,54 @@ export default function CartPage() {
                   {item.name}
                 </Link>
                 <span className="text-sm text-slate-500">{formatINR(item.priceInPaise)} each</span>
+                {(() => {
+                  const available = liveStock?.[item.productId] ?? item.stock;
+                  const issue = issueById.get(item.productId);
+                  if (issue) {
+                    return (
+                      <span className="mt-1 flex flex-wrap items-center gap-2 text-sm font-medium text-red-600">
+                        {issue.available === 0
+                          ? "Out of stock now"
+                          : `Only ${issue.available} left`}
+                        {issue.available > 0 && (
+                          <button
+                            onClick={() => setQuantity(item.productId, issue.available)}
+                            className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-red-700"
+                          >
+                            Adjust to {issue.available}
+                          </button>
+                        )}
+                      </span>
+                    );
+                  }
+                  if (available !== undefined && stockState(available) === "low-stock") {
+                    return (
+                      <span className="mt-1 text-sm font-medium text-amber-600">
+                        Only {available} left in stock
+                      </span>
+                    );
+                  }
+                  return null;
+                })()}
                 <div className="mt-auto flex items-center gap-3 pt-2">
                   <div className="flex items-center rounded-lg border border-slate-300">
                     <button onClick={() => setQuantity(item.productId, item.quantity - 1)} className="px-2.5 py-1" aria-label="Decrease quantity">−</button>
                     <span className="min-w-8 text-center text-sm font-medium">{item.quantity}</span>
-                    <button onClick={() => setQuantity(item.productId, item.quantity + 1)} className="px-2.5 py-1" aria-label="Increase quantity">+</button>
+                    <button
+                      onClick={() => setQuantity(item.productId, item.quantity + 1)}
+                      disabled={
+                        (liveStock?.[item.productId] ?? item.stock) !== undefined &&
+                        item.quantity >= (liveStock?.[item.productId] ?? item.stock ?? Infinity)
+                      }
+                      className="px-2.5 py-1 disabled:cursor-not-allowed disabled:text-slate-300"
+                      aria-label="Increase quantity"
+                      title={
+                        (liveStock?.[item.productId] ?? item.stock) !== undefined &&
+                        item.quantity >= (liveStock?.[item.productId] ?? item.stock ?? Infinity)
+                          ? "No more in stock"
+                          : undefined
+                      }
+                    >+</button>
                   </div>
                   <button onClick={() => removeItem(item.productId)} className="text-sm text-red-600 hover:underline">
                     Remove
@@ -67,9 +127,20 @@ export default function CartPage() {
           </div>
         </dl>
         <p className="mt-2 text-xs text-slate-400">Shipping is calculated again on the server at checkout. Free shipping on orders above ₹499.</p>
-        <Link href="/checkout" className="mt-5 block rounded-lg bg-indigo-600 py-2.5 text-center font-medium text-white hover:bg-indigo-700">
-          Proceed to checkout
-        </Link>
+        {issues.length > 0 ? (
+          <>
+            <span aria-disabled="true" className="mt-5 block cursor-not-allowed rounded-lg bg-slate-300 py-2.5 text-center font-medium text-white">
+              Proceed to checkout
+            </span>
+            <p className="mt-2 text-center text-xs text-red-600">
+              Fix the stock issues above (adjust or remove those items) to continue.
+            </p>
+          </>
+        ) : (
+          <Link href="/checkout" className="mt-5 block rounded-lg bg-indigo-600 py-2.5 text-center font-medium text-white hover:bg-indigo-700">
+            Proceed to checkout
+          </Link>
+        )}
       </aside>
     </div>
   );
