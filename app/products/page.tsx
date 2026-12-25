@@ -10,6 +10,7 @@ interface SearchParams {
   category?: string;
   minPrice?: string;
   maxPrice?: string;
+  inStock?: string;
   sort?: string;
 }
 
@@ -31,6 +32,7 @@ export default async function ProductsPage({
         category: params.category,
         minPrice: params.minPrice ? Number(params.minPrice) : undefined,
         maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
+        inStockOnly: params.inStock === "1",
         sort,
       }),
       getCategories(),
@@ -62,6 +64,7 @@ export default async function ProductsPage({
           category: params.category,
           minPrice: params.minPrice,
           maxPrice: params.maxPrice,
+          inStockOnly: params.inStock === "1",
           sort,
         }}
         categories={categories}

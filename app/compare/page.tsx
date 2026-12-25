@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getProductsByIds, type ProductWithRating } from "@/lib/data";
 import { MAX_COMPARE, parseCompareIds } from "@/lib/compare";
 import { discountPercent, formatINR } from "@/lib/format";
+import { stockLabel, stockState } from "@/lib/stock";
 import AddToCartButton from "@/components/AddToCartButton";
 import ColourSwatches from "@/components/ColourSwatches";
 import DbSetupNotice from "@/components/DbSetupNotice";
@@ -117,13 +118,17 @@ export default async function ComparePage({
     {
       label: "Availability",
       cell: (p) =>
-        p.stock > 0 ? (
-          <span className="font-medium text-emerald-600">
-            In stock ({p.stock} available)
-          </span>
-        ) : (
-          <span className="font-medium text-red-600">Out of stock</span>
-        ),
+        <span
+          className={`font-medium ${
+            stockState(p.stock) === "out-of-stock"
+              ? "text-red-600"
+              : stockState(p.stock) === "low-stock"
+                ? "text-amber-600"
+                : "text-emerald-600"
+          }`}
+        >
+          {stockLabel(p.stock)}
+        </span>,
     },
     {
       label: "Colours",

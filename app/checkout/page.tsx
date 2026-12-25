@@ -3,7 +3,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
+import { useCartStock } from "@/components/useCartStock";
 import { formatINR } from "@/lib/format";
+import { cartStockIssueLabel } from "@/lib/stock";
 import type { SavedAddress } from "@/db/schema";
 
 interface ShippingForm {
@@ -31,6 +33,7 @@ function shippingFromSaved(address: SavedAddress): ShippingForm {
 
 export default function CheckoutPage() {
   const { items, totalInPaise, clear } = useCart();
+  const { issues: stockIssues } = useCartStock();
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const [orderId, setOrderId] = useState<number | null>(null);
@@ -204,6 +207,19 @@ export default function CheckoutPage() {
       <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-6">
         <h1 className="text-2xl font-bold text-slate-900">Checkout</h1>
         {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {stockIssues.length > 0 && (
+          <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <p className="font-semibold">Stock has changed — this order cannot be placed as-is:</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {stockIssues.map((issue) => (
+                <li key={issue.productId}>{cartStockIssueLabel(issue)}</li>
+              ))}
+            </ul>
+            <Link href="/cart" className="mt-1 inline-block font-medium text-indigo-700 hover:underline">
+              Go to your cart to adjust quantities
+            </Link>
+          </div>
+        )}
 
         <h2 className="mt-6 font-semibold text-slate-800">Shipping details</h2>
         {savedAddresses.length > 0 && (
@@ -343,8 +359,12 @@ export default function CheckoutPage() {
           Card/UPI payments run through the built-in simulated payment step for this demo project and are recorded as paid.
         </p>
 
-        <button type="submit" disabled={placing} className="mt-6 w-full rounded-lg bg-indigo-600 py-3 font-medium text-white hover:bg-indigo-700 disabled:bg-slate-300">
-          {placing ? "Placing order..." : `Place order · ${formatINR(payableInPaise)}`}
+        <button type="submit" disabled={placing || stockIssues.length > 0} className="mt-6 w-full rounded-lg bg-indigo-600 py-3 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+          {placing
+            ? "Placing order..."
+            : stockIssues.length > 0
+              ? "Fix stock issues in your cart first"
+              : `Place order · ${formatINR(payableInPaise)}`}
         </button>
       </form>
 

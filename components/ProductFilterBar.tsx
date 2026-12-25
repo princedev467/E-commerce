@@ -33,6 +33,8 @@ export interface CatalogueFilterValues {
   category?: string;
   minPrice?: string;
   maxPrice?: string;
+  /** Hide out-of-stock products. */
+  inStockOnly?: boolean;
   sort: CatalogueSort;
 }
 
@@ -65,7 +67,11 @@ export default function ProductFilterBar({
     ? SORT_OPTIONS
     : SORT_OPTIONS.filter((o) => o.value !== "relevance");
   const hasFilters = Boolean(
-    values.search || values.category || values.minPrice || values.maxPrice
+    values.search ||
+      values.category ||
+      values.minPrice ||
+      values.maxPrice ||
+      values.inStockOnly
   );
 
   return (
@@ -140,6 +146,16 @@ export default function ProductFilterBar({
           ))}
         </select>
       </div>
+      <label className="flex cursor-pointer items-center gap-2 pb-2 text-sm font-medium text-slate-700">
+        <input
+          type="checkbox"
+          name="inStock"
+          value="1"
+          defaultChecked={values.inStockOnly}
+          className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+        />
+        In stock only
+      </label>
       <button
         type="submit"
         className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700"

@@ -1,5 +1,6 @@
 "use client";
 
+import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
 import { useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -474,7 +475,7 @@ export default function ProductManager({
                       </span>
                     )}
                 </td>
-                <td className={`px-4 py-3 font-medium ${product.stock <= 5 ? "text-red-600" : "text-slate-700"}`}>
+                <td className={`px-4 py-3 font-medium ${product.stock <= LOW_STOCK_THRESHOLD ? "text-red-600" : "text-slate-700"}`}>
                   {product.stock}
                 </td>
                 <td className="px-4 py-3">

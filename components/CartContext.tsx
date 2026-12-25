@@ -16,6 +16,12 @@ export interface CartItem {
   priceInPaise: number;
   imageUrl: string;
   quantity: number;
+  /**
+   * Last known stock for this product, so quantity can be capped at
+   * what is actually available. Refreshed from the live stock check
+   * on the cart/checkout pages; absent on carts saved before this.
+   */
+  stock?: number;
 }
 
 interface CartContextValue {
@@ -25,6 +31,8 @@ interface CartContextValue {
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (productId: number) => void;
   setQuantity: (productId: number, quantity: number) => void;
+  /** Refresh each line's stock snapshot from a live stock check. */
+  syncStock: (liveStock: Record<number, number>) => void;
   clear: () => void;
 }
 
@@ -54,13 +62,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setItems((prev) => {
         const existing = prev.find((i) => i.productId === item.productId);
         if (existing) {
-          return prev.map((i) =>
-            i.productId === item.productId
-              ? { ...i, quantity: i.quantity + quantity }
-              : i
-          );
+          return prev.map((i) => {
+            if (i.productId !== item.productId) return i;
+            // Never let the cart hold more than the known stock.
+            const stock = item.stock ?? i.stock;
+            const wanted = i.quantity + quantity;
+            return {
+              ...i,
+              stock,
+              quantity: stock === undefined ? wanted : Math.min(wanted, stock),
+            };
+          });
         }
-        return [...prev, { ...item, quantity }];
+        const capped =
+          item.stock === undefined
+            ? quantity
+            : Math.min(quantity, item.stock);
+        return capped > 0 ? [...prev, { ...item, quantity: capped }] : prev;
       });
     },
     []
@@ -74,8 +92,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) =>
       quantity <= 0
         ? prev.filter((i) => i.productId !== productId)
-        : prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
+        : prev.map((i) =>
+            i.productId === productId
+              ? {
+                  ...i,
+                  // Cap at known stock; live issues are surfaced by
+                  // the cart/checkout stock check, not silently fixed.
+                  quantity:
+                    i.stock === undefined
+                      ? quantity
+                      : Math.min(quantity, Math.max(i.stock, i.quantity)),
+                }
+              : i
+          )
     );
+  }, []);
+
+  const syncStock = useCallback((liveStock: Record<number, number>) => {
+    setItems((prev) => {
+      let changed = false;
+      const next = prev.map((i) => {
+        const stock = liveStock[i.productId] ?? 0;
+        if (i.stock === stock) return i;
+        changed = true;
+        return { ...i, stock };
+      });
+      return changed ? next : prev;
+    });
   }, []);
 
   const clear = useCallback(() => setItems([]), []);
@@ -86,8 +129,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       (sum, i) => sum + i.priceInPaise * i.quantity,
       0
     );
-    return { items, count, totalInPaise, addItem, removeItem, setQuantity, clear };
-  }, [items, addItem, removeItem, setQuantity, clear]);
+    return { items, count, totalInPaise, addItem, removeItem, setQuantity, syncStock, clear };
+  }, [items, addItem, removeItem, setQuantity, syncStock, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
