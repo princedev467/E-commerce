@@ -5,9 +5,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { normalizeRole } from "@/lib/roles";
 import { getAdminOverview, getCategories } from "@/lib/data";
 import { getAdminManagement } from "@/lib/admin-management";
+import { getInventoryReport } from "@/lib/inventory-data";
 import { formatINR } from "@/lib/format";
 import AdminProductManager from "@/components/AdminProductManager";
 import AdminManagement from "@/components/AdminManagement";
+import InventoryAlerts from "@/components/InventoryAlerts";
 import { PanelHeader, PanelLink, StatCard } from "@/components/Panel";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +20,12 @@ export default async function AdminPage() {
   if (normalizeRole(user.role) !== "admin") redirect("/");
 
   const db = getDb();
-  const [allProducts, overview, categories, management] = await Promise.all([
+  const [allProducts, overview, categories, management, inventory] = await Promise.all([
     db.select().from(products).orderBy(products.id),
     getAdminOverview(),
     getCategories(),
     getAdminManagement(),
+    getInventoryReport(),
   ]);
   const { usersByRole } = overview;
 
@@ -45,6 +48,8 @@ export default async function AdminPage() {
         <StatCard label="Orders" value={String(overview.orderCount)} />
         <StatCard label="Revenue" value={formatINR(overview.revenueInPaise)} hint="Excludes cancelled orders" />
       </div>
+
+      <InventoryAlerts report={inventory} />
 
       <AdminManagement data={management} currentAdminId={user.id} />
 

@@ -252,3 +252,13 @@ export const couponToggleSchema = z.object({
   couponId: z.coerce.number().int().positive(),
   active: z.boolean(),
 });
+
+/** Admin: restock a product by adding units to its current stock. */
+export const restockSchema = z.object({
+  productId: z.coerce.number().int().positive(),
+  addUnits: z.coerce
+    .number()
+    .int("Units must be a whole number")
+    .positive("Add at least 1 unit")
+    .max(100000, "That is too many units at once"),
+});
