@@ -13,6 +13,11 @@ import {
 } from "@/db/schema";
 import type { ReviewSort } from "@/lib/validation";
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
+import {
+  CATALOGUE_PAGE_SIZE,
+  clampPage,
+  totalPagesFor,
+} from "@/lib/pagination";
 
 export interface ProductWithRating extends Product {
   averageRating: number;
@@ -72,10 +77,9 @@ function relevanceScore(product: Product, term: string): number {
   return score;
 }
 
-export async function getProducts(
-  filters: ProductFilters = {}
-): Promise<ProductWithRating[]> {
-  const db = getDb();
+/** WHERE conditions for a catalogue filter set — shared by every
+ * product-list query so filters can never drift between pages. */
+function productConditions(filters: ProductFilters) {
   const conditions = [];
   const searchTerm = filters.search?.trim();
   if (searchTerm) {
@@ -95,25 +99,35 @@ export async function getProducts(
     conditions.push(lte(products.priceInPaise, Math.round(filters.maxPrice * 100)));
   if (filters.featuredOnly) conditions.push(eq(products.featured, true));
   if (filters.inStockOnly) conditions.push(gte(products.stock, 1));
+  return conditions;
+}
 
-  const orderBy =
-    filters.sort === "price-asc"
-      ? asc(products.priceInPaise)
-      : filters.sort === "price-desc"
-        ? desc(products.priceInPaise)
-        : filters.sort === "name"
-          ? asc(products.name)
-          : desc(products.createdAt);
+/**
+ * Database ordering for the sorts PostgreSQL can do directly. The id
+ * tie-breaker keeps the order fully deterministic when prices, names
+ * or creation times tie, so a product can never appear on two
+ * catalogue pages (or none) while paging.
+ */
+function productOrderBy(sort: ProductFilters["sort"]) {
+  return sort === "price-asc"
+    ? [asc(products.priceInPaise), asc(products.id)]
+    : sort === "price-desc"
+      ? [desc(products.priceInPaise), desc(products.id)]
+      : sort === "name"
+        ? [asc(products.name), asc(products.id)]
+        : [desc(products.createdAt), desc(products.id)];
+}
 
-  const rows = await db
-    .select()
-    .from(products)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(orderBy);
-
-  const rated = await withRatings(rows);
+/** Rating/relevance ordering, computed from the rated rows. */
+function sortRatedProducts(
+  rated: ProductWithRating[],
+  filters: ProductFilters
+): ProductWithRating[] {
+  const searchTerm = filters.search?.trim();
   if (filters.sort === "rating") {
-    rated.sort((a, b) => b.averageRating - a.averageRating);
+    rated.sort(
+      (a, b) => b.averageRating - a.averageRating || b.reviewCount - a.reviewCount
+    );
   } else if (filters.sort === "relevance" && searchTerm) {
     rated.sort(
       (a, b) =>
@@ -123,6 +137,110 @@ export async function getProducts(
     );
   }
   return rated;
+}
+
+export async function getProducts(
+  filters: ProductFilters = {}
+): Promise<ProductWithRating[]> {
+  const db = getDb();
+  const conditions = productConditions(filters);
+  const rows = await db
+    .select()
+    .from(products)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(...productOrderBy(filters.sort));
+
+  return sortRatedProducts(await withRatings(rows), filters);
+}
+
+export interface ProductsPage {
+  products: ProductWithRating[];
+  /** Products matching the filters across every page. */
+  total: number;
+  /** The page actually served (requested page clamped into range). */
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+/**
+ * One page of the catalogue for All Products, Search and the products
+ * API. Sorts PostgreSQL can order (newest, price, name) are paged in
+ * the database with LIMIT/OFFSET and only that page's ratings are
+ * loaded. Rating/relevance order is computed from the rated rows
+ * (as before), then sliced — the page a shopper sees is identical
+ * either way. A requested page past the end serves the last page
+ * instead of an empty grid.
+ */
+export async function getProductsPage(
+  filters: ProductFilters = {},
+  requestedPage = 1,
+  pageSize: number = CATALOGUE_PAGE_SIZE
+): Promise<ProductsPage> {
+  const safePageSize = Math.max(1, Math.floor(pageSize) || CATALOGUE_PAGE_SIZE);
+  const searchTerm = filters.search?.trim();
+  const computedSort =
+    filters.sort === "rating" ||
+    (filters.sort === "relevance" && Boolean(searchTerm));
+
+  if (computedSort) {
+    const all = await getProducts(filters);
+    const totalPages = totalPagesFor(all.length, safePageSize);
+    const page = clampPage(requestedPage, totalPages);
+    return {
+      products: all.slice((page - 1) * safePageSize, page * safePageSize),
+      total: all.length,
+      page,
+      pageSize: safePageSize,
+      totalPages,
+    };
+  }
+
+  const db = getDb();
+  const conditions = productConditions(filters);
+  const where = conditions.length ? and(...conditions) : undefined;
+  const [countRow] = await db
+    .select({ total: count(products.id) })
+    .from(products)
+    .where(where);
+  const total = countRow?.total ?? 0;
+  const totalPages = totalPagesFor(total, safePageSize);
+  const page = clampPage(requestedPage, totalPages);
+  const rows = await db
+    .select()
+    .from(products)
+    .where(where)
+    .orderBy(...productOrderBy(filters.sort))
+    .limit(safePageSize)
+    .offset((page - 1) * safePageSize);
+  return {
+    products: await withRatings(rows),
+    total,
+    page,
+    pageSize: safePageSize,
+    totalPages,
+  };
+}
+
+/**
+ * Categories present in a filtered result set, with product counts,
+ * most first — counted across every page, not just the one on
+ * screen, so the search page's "In these results" chips stay honest
+ * once results are paginated.
+ */
+export async function getProductCategoryCounts(
+  filters: ProductFilters = {}
+): Promise<{ category: string; count: number }[]> {
+  const db = getDb();
+  const conditions = productConditions(filters);
+  const total = count(products.id);
+  const rows = await db
+    .select({ category: products.category, count: total })
+    .from(products)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .groupBy(products.category)
+    .orderBy(desc(total), asc(products.category));
+  return rows;
 }
 
 export async function getProductById(

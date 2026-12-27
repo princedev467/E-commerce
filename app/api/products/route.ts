@@ -1,7 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getProducts } from "@/lib/data";
+import { getProducts, getProductsPage } from "@/lib/data";
 import { productQuerySchema } from "@/lib/validation";
 
+/**
+ * GET /api/products — catalogue list with search/category/price/sort.
+ * Add ?page= (and optionally ?pageSize=, max 60) for one page of
+ * results plus pagination totals; without them the full matching
+ * list is returned, as before.
+ */
 export async function GET(request: NextRequest) {
   const params = Object.fromEntries(request.nextUrl.searchParams.entries());
   const parsed = productQuerySchema.safeParse(params);
@@ -11,8 +17,23 @@ export async function GET(request: NextRequest) {
       { status: 400 }
     );
   }
+  const { page, pageSize, ...filters } = parsed.data;
   try {
-    const products = await getProducts(parsed.data);
+    if (page !== undefined || pageSize !== undefined) {
+      const result = await getProductsPage(filters, page ?? 1, pageSize);
+      return NextResponse.json({
+        products: result.products,
+        pagination: {
+          page: result.page,
+          pageSize: result.pageSize,
+          total: result.total,
+          totalPages: result.totalPages,
+          hasNextPage: result.page < result.totalPages,
+          hasPreviousPage: result.page > 1,
+        },
+      });
+    }
+    const products = await getProducts(filters);
     return NextResponse.json({ products });
   } catch (error) {
     console.error("GET /api/products failed:", error);
