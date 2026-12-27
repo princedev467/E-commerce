@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_PAGE_SIZE } from "@/lib/pagination";
 
 /** Account fields shared by sign-up and the profile page. */
 const nameField = z
@@ -70,6 +71,11 @@ export const productQuerySchema = z.object({
     .enum(["newest", "price-asc", "price-desc", "rating", "name"])
     .optional()
     .default("newest"),
+  // Catalogue pagination: supplying page (or pageSize) switches the
+  // response to one page plus pagination totals; omitting both keeps
+  // the original full-list response for existing callers.
+  page: z.coerce.number().int().positive().optional(),
+  pageSize: z.coerce.number().int().positive().max(MAX_PAGE_SIZE).optional(),
 });
 
 /** One colour variant: display name, swatch colour, optional own image. */
