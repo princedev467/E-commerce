@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductById, getProductReviews, getProducts } from "@/lib/data";
+import { getProductById, getProductReviews, getRelatedProducts } from "@/lib/data";
 import { discountPercent, formatINR } from "@/lib/format";
 import AddToCartButton from "@/components/AddToCartButton";
 import WishlistButton from "@/components/WishlistButton";
@@ -36,18 +36,18 @@ export default async function ProductDetailPage({
 
   let product: Awaited<ReturnType<typeof getProductById>> = null;
   let reviews: Awaited<ReturnType<typeof getProductReviews>> = [];
-  let related: Awaited<ReturnType<typeof getProducts>> = [];
+  let related: Awaited<ReturnType<typeof getRelatedProducts>> = [];
   let viewer: Awaited<ReturnType<typeof getCurrentUser>> = null;
   try {
     product = await getProductById(productId);
     if (product) {
       viewer = await getCurrentUser().catch(() => null);
-      const [productReviews, sameCategory] = await Promise.all([
+      const [productReviews, relatedProducts] = await Promise.all([
         getProductReviews(productId, sort, viewer?.id),
-        getProducts({ category: product.category }),
+        getRelatedProducts(product),
       ]);
       reviews = productReviews;
-      related = sameCategory.filter((p) => p.id !== productId).slice(0, 3);
+      related = relatedProducts;
     }
   } catch (error) {
     return (
@@ -161,10 +161,25 @@ export default async function ProductDetailPage({
 
       {related.length > 0 && (
         <section>
-          <h2 className="mb-5 text-xl font-bold text-slate-900">Related products</h2>
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-bold text-slate-900">Related products</h2>
+            <Link
+              href={`/products?category=${encodeURIComponent(product.category)}`}
+              className="text-sm font-medium text-indigo-600 hover:underline"
+            >
+              View all in {product.category} →
+            </Link>
+          </div>
           <div className={PRODUCT_GRID_CLASS}>
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {related.map(({ product: relatedProduct, reasons }) => (
+              <div key={relatedProduct.id} className="flex flex-col gap-2">
+                <ProductCard product={relatedProduct} />
+                {reasons.length > 0 && (
+                  <p className="px-1 text-xs font-medium text-slate-500">
+                    {reasons.join(" · ")}
+                  </p>
+                )}
+              </div>
             ))}
           </div>
         </section>

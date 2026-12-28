@@ -1,4 +1,5 @@
-import { and, asc, avg, count, desc, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, avg, count, desc, eq, gte, ilike, inArray, lte, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "@/db";
 import {
   products,
@@ -18,6 +19,11 @@ import {
   clampPage,
   totalPagesFor,
 } from "@/lib/pagination";
+import {
+  RELATED_PRODUCTS_LIMIT,
+  rankRelatedProducts,
+  type RankedRelatedProduct,
+} from "@/lib/related-products";
 
 export interface ProductWithRating extends Product {
   averageRating: number;
@@ -276,6 +282,82 @@ export async function getProductsByIds(
   return ids
     .map((id) => byId.get(id))
     .filter((p): p is ProductWithRating => p !== undefined);
+}
+
+export type RelatedProduct = RankedRelatedProduct<ProductWithRating>;
+
+/**
+ * Ranked related products for a product page (lib/related-products
+ * scores them). Candidates come from three bounded queries run in
+ * parallel — same category, featured products (so the rail still
+ * fills when a category has few products) and products bought in the
+ * same non-cancelled orders as this one — then one shared ratings
+ * query. No query loads the whole catalogue.
+ */
+export async function getRelatedProducts(
+  product: ProductWithRating,
+  limit: number = RELATED_PRODUCTS_LIMIT
+): Promise<RelatedProduct[]> {
+  const db = getDb();
+  const boughtWith = alias(orderItems, "bought_with_items");
+  const boughtTogetherOrders = sql<number>`count(distinct ${boughtWith.orderId})`;
+  const [sameCategory, featured, boughtTogether] = await Promise.all([
+    db
+      .select()
+      .from(products)
+      .where(
+        and(eq(products.category, product.category), ne(products.id, product.id))
+      )
+      .orderBy(desc(products.featured), desc(products.createdAt), desc(products.id))
+      .limit(24),
+    db
+      .select()
+      .from(products)
+      .where(and(eq(products.featured, true), ne(products.id, product.id)))
+      .orderBy(desc(products.createdAt), desc(products.id))
+      .limit(12),
+    db
+      .select({
+        productId: boughtWith.productId,
+        orders: boughtTogetherOrders,
+      })
+      .from(orderItems)
+      .innerJoin(
+        boughtWith,
+        and(
+          eq(boughtWith.orderId, orderItems.orderId),
+          ne(boughtWith.productId, product.id)
+        )
+      )
+      .innerJoin(orders, eq(orders.id, orderItems.orderId))
+      .where(
+        and(eq(orderItems.productId, product.id), ne(orders.status, "cancelled"))
+      )
+      .groupBy(boughtWith.productId)
+      .orderBy(desc(boughtTogetherOrders))
+      .limit(12),
+  ]);
+
+  const boughtTogetherCounts = new Map(
+    boughtTogether.map((row) => [row.productId, Number(row.orders)])
+  );
+  const candidates = new Map<number, Product>();
+  for (const row of [...sameCategory, ...featured]) {
+    if (!candidates.has(row.id)) candidates.set(row.id, row);
+  }
+  const missingBoughtTogether = [...boughtTogetherCounts.keys()].filter(
+    (id) => !candidates.has(id)
+  );
+  if (missingBoughtTogether.length > 0) {
+    const rows = await db
+      .select()
+      .from(products)
+      .where(inArray(products.id, missingBoughtTogether));
+    for (const row of rows) candidates.set(row.id, row);
+  }
+
+  const rated = await withRatings([...candidates.values()]);
+  return rankRelatedProducts(product, rated, boughtTogetherCounts, limit);
 }
 
 /**
