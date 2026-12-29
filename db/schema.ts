@@ -87,6 +87,12 @@ export const orders = pgTable("orders", {
   totalInPaise: integer("total_in_paise").notNull(),
   couponCode: text("coupon_code"),
   discountInPaise: integer("discount_in_paise").notNull().default(0),
+  // Gift options chosen at checkout: wrapping for the whole order and
+  // an optional free message card. The fee charged is stored on the
+  // order so totals stay honest if the wrap fee changes later.
+  giftWrap: boolean("gift_wrap").notNull().default(false),
+  giftWrapFeeInPaise: integer("gift_wrap_fee_in_paise").notNull().default(0),
+  giftMessage: text("gift_message"),
   paymentMethod: text("payment_method").notNull().default("card"),
   paymentStatus: text("payment_status").notNull().default("paid"),
   shippingName: text("shipping_name").notNull(),

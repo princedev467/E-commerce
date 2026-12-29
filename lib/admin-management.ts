@@ -53,6 +53,8 @@ export interface AdminOrderRow {
   totalInPaise: number;
   discountInPaise: number;
   couponCode: string | null;
+  giftWrap: boolean;
+  giftMessage: string | null;
   paymentMethod: string;
   paymentStatus: string;
   buyerName: string;
@@ -130,6 +132,8 @@ export async function getAdminManagement(): Promise<AdminManagement> {
           totalInPaise: orders.totalInPaise,
           discountInPaise: orders.discountInPaise,
           couponCode: orders.couponCode,
+          giftWrap: orders.giftWrap,
+          giftMessage: orders.giftMessage,
           paymentMethod: orders.paymentMethod,
           paymentStatus: orders.paymentStatus,
           userId: orders.userId,
@@ -257,6 +261,8 @@ export async function getAdminManagement(): Promise<AdminManagement> {
       totalInPaise: order.totalInPaise,
       discountInPaise: order.discountInPaise,
       couponCode: order.couponCode,
+      giftWrap: order.giftWrap,
+      giftMessage: order.giftMessage,
       paymentMethod: order.paymentMethod,
       paymentStatus: order.paymentStatus,
       buyerName: order.shippingName,

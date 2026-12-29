@@ -180,3 +180,13 @@ export function LocationIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function GiftIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3.5" y="8" width="17" height="4" rx="0.8" />
+      <path d="M5.5 12v8.5h13V12M12 8v12.5" />
+      <path d="M12 8c-4.5 0-5.2-4.8-2.6-4.8C11.6 3.2 12 8 12 8Zm0 0c4.5 0 5.2-4.8 2.6-4.8C12.4 3.2 12 8 12 8Z" />
+    </svg>
+  );
+}

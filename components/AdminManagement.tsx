@@ -364,6 +364,12 @@ export default function AdminManagement({
                       {order.couponCode} · saved {formatINR(order.discountInPaise)}
                     </span>
                   )}
+                  {(order.giftWrap || order.giftMessage) && (
+                    <span className="block text-xs font-medium text-pink-700">
+                      {order.giftWrap ? "Gift wrap" : "Gift message"}
+                      {order.giftMessage ? `: "${order.giftMessage}"` : ""}
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-3 font-bold text-slate-900">
                   {formatINR(order.totalInPaise)}
