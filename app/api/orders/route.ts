@@ -8,6 +8,7 @@ import { findUsableCoupon } from "@/lib/coupons";
 import { getUserOrders } from "@/lib/data";
 import { checkoutSchema } from "@/lib/validation";
 import { saveAddressFromCheckout } from "@/lib/addresses";
+import { giftWrapFeeInPaise } from "@/lib/gift";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -89,6 +90,12 @@ export async function POST(request: Request) {
       totalInPaise -= discountInPaise;
     }
 
+    // Gift wrapping is priced here from the shared fee, never from a
+    // client-sent amount, and added after any coupon discount (the
+    // coupon discounts the items subtotal only).
+    const giftFeeInPaise = giftWrapFeeInPaise(data.giftWrap);
+    totalInPaise += giftFeeInPaise;
+
     // COD orders stay "pending"; card/UPI use the built-in simulated payment
     // step and are recorded as paid. Swap this block for a real payment
     // provider (Razorpay/Stripe) in production.
@@ -102,6 +109,9 @@ export async function POST(request: Request) {
         totalInPaise,
         couponCode,
         discountInPaise,
+        giftWrap: data.giftWrap,
+        giftWrapFeeInPaise: giftFeeInPaise,
+        giftMessage: data.giftMessage ?? null,
         paymentMethod: data.paymentMethod,
         paymentStatus: isCod ? "pending" : "paid",
         shippingName: data.shippingName,

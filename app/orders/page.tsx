@@ -8,6 +8,8 @@ import {
   OrderTrackingTimeline,
 } from "@/components/OrderTracking";
 import DownloadInvoiceButton from "@/components/DownloadInvoiceButton";
+import { GiftIcon } from "@/components/icons";
+import { hasGiftOptions } from "@/lib/gift";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,12 @@ export default async function OrdersPage() {
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
                     {order.paymentMethod} · {order.paymentStatus}
                   </span>
+                  {hasGiftOptions(order) && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-pink-100 px-2.5 py-1 text-xs font-semibold text-pink-700">
+                      <GiftIcon className="h-3.5 w-3.5" />
+                      {order.giftWrap ? "Gift wrapped" : "Gift message"}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="mt-5 max-w-md">
@@ -63,6 +71,11 @@ export default async function OrdersPage() {
                   Deliver to: {order.shippingName}, {order.shippingCity} - {order.shippingPincode}
                 </span>
                 <span className="text-right">
+                  {order.giftWrapFeeInPaise > 0 && (
+                    <span className="mr-3 text-slate-500">
+                      Gift wrapping {formatINR(order.giftWrapFeeInPaise)}
+                    </span>
+                  )}
                   {order.discountInPaise > 0 && order.couponCode && (
                     <span className="mr-3 font-medium text-emerald-700">
                       Coupon {order.couponCode} · saved {formatINR(order.discountInPaise)}

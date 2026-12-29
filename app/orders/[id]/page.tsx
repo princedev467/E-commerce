@@ -10,7 +10,8 @@ import {
   OrderStatusBadge,
   OrderTrackingTimeline,
 } from "@/components/OrderTracking";
-import { TruckIcon } from "@/components/icons";
+import { GiftIcon, TruckIcon } from "@/components/icons";
+import { hasGiftOptions } from "@/lib/gift";
 import DownloadInvoiceButton from "@/components/DownloadInvoiceButton";
 
 export const dynamic = "force-dynamic";
@@ -116,6 +117,24 @@ export default async function OrderTrackingPage({
         </section>
       </div>
 
+      {hasGiftOptions(order) && (
+        <section className="mt-5 rounded-2xl border border-pink-200 bg-pink-50 p-5">
+          <h2 className="flex items-center gap-2 font-semibold text-pink-900">
+            <GiftIcon className="h-5 w-5 text-pink-600" /> Gift options
+          </h2>
+          <p className="mt-1.5 text-sm text-pink-800">
+            {order.giftWrap
+              ? "This order will be gift wrapped."
+              : "A gift message card is included with this order."}
+          </p>
+          {order.giftMessage && (
+            <blockquote className="mt-2 rounded-lg bg-white/70 px-3 py-2 text-sm italic text-slate-700">
+              “{order.giftMessage}”
+            </blockquote>
+          )}
+        </section>
+      )}
+
       <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="font-semibold text-slate-900">
           Items ({order.items.reduce((sum, item) => sum + item.quantity, 0)})
@@ -160,6 +179,12 @@ export default async function OrderTrackingPage({
             <div className="flex justify-between font-medium text-emerald-700">
               <dt>Coupon {order.couponCode ?? ""} saved</dt>
               <dd>−{formatINR(order.discountInPaise)}</dd>
+            </div>
+          )}
+          {order.giftWrapFeeInPaise > 0 && (
+            <div className="flex justify-between text-slate-600">
+              <dt>Gift wrapping</dt>
+              <dd>{formatINR(order.giftWrapFeeInPaise)}</dd>
             </div>
           )}
           <div className="flex justify-between text-base font-bold text-slate-900">

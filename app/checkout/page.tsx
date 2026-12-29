@@ -7,6 +7,11 @@ import { useCartStock } from "@/components/useCartStock";
 import { formatINR } from "@/lib/format";
 import { cartStockIssueLabel } from "@/lib/stock";
 import type { SavedAddress } from "@/db/schema";
+import {
+  GIFT_MESSAGE_MAX_LENGTH,
+  giftWrapFeeInPaise,
+} from "@/lib/gift";
+import { GiftIcon } from "@/components/icons";
 
 interface ShippingForm {
   shippingName: string;
@@ -52,11 +57,14 @@ export default function CheckoutPage() {
     number | "new"
   >("new");
   const [shipping, setShipping] = useState<ShippingForm>(emptyShipping);
+  const [giftWrap, setGiftWrap] = useState(false);
+  const [giftMessage, setGiftMessage] = useState("");
   const [saveAddress, setSaveAddress] = useState(false);
   const [saveLabel, setSaveLabel] = useState("");
 
   const discountInPaise = appliedCoupon?.discountInPaise ?? 0;
-  const payableInPaise = totalInPaise - discountInPaise;
+  const giftFeeInPaise = giftWrapFeeInPaise(giftWrap);
+  const payableInPaise = totalInPaise - discountInPaise + giftFeeInPaise;
 
   async function applyCoupon() {
     const code = couponInput.trim();
@@ -144,6 +152,8 @@ export default function CheckoutPage() {
       items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       paymentMethod: String(form.get("paymentMethod")),
       couponCode: appliedCoupon?.code,
+      giftWrap,
+      giftMessage: giftMessage.trim() || undefined,
       ...shipping,
       saveAddressLabel:
         saveAddress && shippingDiffersFromSaved
@@ -343,6 +353,53 @@ export default function CheckoutPage() {
           </div>
         )}
 
+        <h2 className="mt-6 flex items-center gap-2 font-semibold text-slate-800">
+          <GiftIcon className="h-5 w-5 text-pink-600" /> Gift options
+        </h2>
+        <div className="mt-3 space-y-3 text-sm">
+          <label
+            className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 ${
+              giftWrap ? "border-pink-300 bg-pink-50" : "border-slate-200"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={giftWrap}
+              onChange={(e) => setGiftWrap(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              <span className="font-medium text-slate-800">
+                Gift wrap this order · {formatINR(giftWrapFeeInPaise(true))}
+              </span>
+              <span className="block text-slate-500">
+                One flat fee for the whole order, added after any coupon
+                discount.
+              </span>
+            </span>
+          </label>
+          <div>
+            <label
+              htmlFor="giftMessage"
+              className="font-medium text-slate-700"
+            >
+              Gift message (free, optional)
+            </label>
+            <textarea
+              id="giftMessage"
+              value={giftMessage}
+              onChange={(e) => setGiftMessage(e.target.value)}
+              maxLength={GIFT_MESSAGE_MAX_LENGTH}
+              rows={3}
+              placeholder="Write a short message for the gift card…"
+              className={`${inputClass} mt-1.5 resize-none`}
+            />
+            <p className="mt-1 text-right text-xs text-slate-400">
+              {giftMessage.length}/{GIFT_MESSAGE_MAX_LENGTH}
+            </p>
+          </div>
+        </div>
+
         <h2 className="mt-6 font-semibold text-slate-800">Payment method</h2>
         <div className="mt-3 space-y-2 text-sm">
           <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
@@ -435,6 +492,12 @@ export default function CheckoutPage() {
             <div className="flex justify-between text-emerald-700">
               <span>Coupon {appliedCoupon.code}</span>
               <span>− {formatINR(discountInPaise)}</span>
+            </div>
+          )}
+          {giftWrap && (
+            <div className="flex justify-between text-slate-600">
+              <span>Gift wrapping</span>
+              <span>{formatINR(giftFeeInPaise)}</span>
             </div>
           )}
         </div>

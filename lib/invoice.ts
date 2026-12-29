@@ -24,6 +24,9 @@ export interface InvoiceOrder {
   totalInPaise: number;
   couponCode: string | null;
   discountInPaise: number;
+  giftWrap: boolean;
+  giftWrapFeeInPaise: number;
+  giftMessage: string | null;
   paymentMethod: string;
   paymentStatus: string;
   shippingName: string;
@@ -337,6 +340,11 @@ export function buildInvoicePdf(order: InvoiceOrder): Uint8Array {
       { colour: GREEN }
     );
   }
+  if (order.giftWrapFeeInPaise > 0) {
+    totalRow("Gift wrapping", pdfINR(order.giftWrapFeeInPaise), {
+      colour: MUTED,
+    });
+  }
   doc.y -= 2;
   totalRow("Total", pdfINR(order.totalInPaise), { size: 12.5, bold: true });
   if (amountDue) {
@@ -344,6 +352,24 @@ export function buildInvoicePdf(order: InvoiceOrder): Uint8Array {
       bold: true,
       colour: GREEN,
     });
+  }
+
+  if (order.giftWrap || order.giftMessage) {
+    doc.ensureSpace(70);
+    doc.y -= 18;
+    doc.line();
+    doc.y -= 18;
+    doc.text(
+      order.giftWrap ? "Gift wrapping: yes" : "Gift message included",
+      MARGIN,
+      { size: 10, bold: true }
+    );
+    if (order.giftMessage) {
+      for (const line of wrapText(`"${order.giftMessage}"`, 10, 460)) {
+        doc.y -= 14;
+        doc.text(line, MARGIN, { size: 10, colour: MUTED });
+      }
+    }
   }
 
   doc.y -= 18;

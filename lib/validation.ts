@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_PAGE_SIZE } from "@/lib/pagination";
+import { GIFT_MESSAGE_MAX_LENGTH } from "@/lib/gift";
 
 /** Account fields shared by sign-up and the profile page. */
 const nameField = z
@@ -202,6 +203,18 @@ export const checkoutSchema = z.object({
   shippingPincode: shippingFields.pincode,
   // When set, checkout also saves this shipping address to the buyer's
   // address book under this label (skipped if an identical one exists).
+  // Gift options: wrapping is priced server-side from lib/gift (the
+  // client never sends an amount); the message card is free.
+  giftWrap: z.boolean().optional().default(false),
+  giftMessage: z
+    .string()
+    .trim()
+    .max(
+      GIFT_MESSAGE_MAX_LENGTH,
+      `Gift message must be ${GIFT_MESSAGE_MAX_LENGTH} characters or fewer`
+    )
+    .optional()
+    .transform((v) => (v ? v : undefined)),
   saveAddressLabel: z
     .string()
     .trim()
