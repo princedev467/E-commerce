@@ -14,8 +14,31 @@ import ProductFilterBar, { parseSort } from "@/components/ProductFilterBar";
 import Pagination from "@/components/Pagination";
 import RecentSearches from "@/components/RecentSearches";
 import DbSetupNotice from "@/components/DbSetupNotice";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * The search landing page is indexable; individual ?q= result pages
+ * are not (they duplicate catalogue pages), so they are noindex
+ * while still letting crawlers follow product links from them.
+ */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const query = (params.q ?? params.search)?.trim();
+  const metadata = pageMetadata({
+    title: query ? `Search results for "${query}"` : "Search",
+    description: query
+      ? `Products matching "${query}" at ${STORE.name}.`
+      : `Search the ${STORE.name} catalogue by name, category or keyword.`,
+    path: "/search",
+  });
+  return query ? { ...metadata, robots: { index: false, follow: true } } : metadata;
+}
 
 interface SearchParams {
   q?: string;
@@ -27,20 +50,6 @@ interface SearchParams {
   inStock?: string;
   sort?: string;
   page?: string;
-}
-
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}): Promise<Metadata> {
-  const params = await searchParams;
-  const query = (params.q ?? params.search ?? "").trim();
-  return {
-    title: query
-      ? `Search results for “${query}” — ${STORE.name}`
-      : `Search — ${STORE.name}`,
-  };
 }
 
 /**

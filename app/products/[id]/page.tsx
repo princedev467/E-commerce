@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductById, getProductReviews, getRelatedProducts } from "@/lib/data";
@@ -18,8 +19,40 @@ import { normalizeRole } from "@/lib/roles";
 import { reviewSortSchema } from "@/lib/validation";
 import DbSetupNotice from "@/components/DbSetupNotice";
 import { stockLabel, stockState } from "@/lib/stock";
+import { jsonLdScript, pageMetadata, productJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Per-product SEO/share metadata from the live product row: the
+ * shared link shows the product name, price, category and photo.
+ * If the product (or database) is unavailable, fall back to the
+ * store defaults from the root layout instead of erroring — the
+ * page itself handles the not-found / setup states.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const productId = Number(id);
+  if (!Number.isInteger(productId) || productId <= 0) return {};
+  try {
+    const product = await getProductById(productId);
+    if (!product) return {};
+    return pageMetadata({
+      title: product.name,
+      description: `${product.name} (${product.category}) — ${formatINR(
+        product.priceInPaise
+      )}. ${product.description}`,
+      path: `/products/${product.id}`,
+      image: product.imageUrl,
+    });
+  } catch {
+    return {};
+  }
+}
 
 export default async function ProductDetailPage({
   params,
@@ -59,6 +92,11 @@ export default async function ProductDetailPage({
 
   return (
     <div className="space-y-12">
+      {/* schema.org Product data for search engines, from the live row */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd(product)) }}
+      />
       <RecentlyViewedTracker product={product} />
       <Link href="/products" className="text-sm font-medium text-indigo-600 hover:underline">
         ← Back to products

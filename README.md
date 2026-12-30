@@ -53,6 +53,7 @@ ShopSphere is a full-stack e-commerce web application with a product catalogue, 
 | Image uploads via Cloudinary, with manual-URL fallback when not configured | ✅ Completed |
 | Header, logo, loader & profile UI — ShopSphere logo (header, footer, loader and favicon share one mark), two-row sticky header (logo, search with icon, cart/wishlist icons with live count badges, profile dropdown with account/orders/wishlist/role-panel/settings/logout; menu row with Home, All Products and database-driven categories), branded loading UI with product-grid skeletons, horizontal filter bar on All Products (no left sidebar), compact product cards 4–5 per row on desktop | ✅ Completed |
 | Code optimisation pass — ratings query limited to the products on screen, order history items fetched in one query (no per-order N+1), reviews joined to users instead of a subquery, home/product/API data loaded in parallel, order items batch-inserted with stock/coupon updates together, one shared INR formatter; seed/demo passwords removed from the README, sign-in page and seed script (environment-only, never printed) | ✅ Completed |
+| SEO & share basics — site-wide metadata with a title template, Open Graph/Twitter cards and a generated store share image (`app/opengraph-image.tsx`, no image file needed), per-product metadata + schema.org Product JSON-LD from the live product row (name, price in INR, stock, rating only when reviews exist), catalogue/search metadata (search result pages are `noindex`), `/sitemap.xml` generated from the live catalogue (home, catalogue, categories and every product; static pages still served if the database is unreachable) and `/robots.txt` keeping account/panel/checkout/order/API routes out of search results; the public origin comes from `NEXT_PUBLIC_SITE_URL` (falling back to Vercel's deployment URL, then localhost) in one shared `lib/seo.ts` helper — no domain is hardcoded | ✅ Completed |
 | Responsive design with loading, error, empty and 404 states | ✅ Completed |
 
 ---
@@ -95,6 +96,7 @@ cp .env.example .env
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Optional — only needed for seller/admin image uploads. Without them, the product forms fall back to manual image URLs. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin account created by the seed script (email defaults to `admin@example.com`; the password is required and has no default) |
 | `DEMO_BUYER_PASSWORD` / `DEMO_SELLER_PASSWORD` | Passwords for the demo buyer/seller accounts created by the seed script (both required, no defaults — choose your own and keep them only in `.env`) |
+| `NEXT_PUBLIC_SITE_URL` | Optional — public origin (e.g. `https://shop.example.com`) used for SEO metadata, canonical/Open Graph URLs, `sitemap.xml` and `robots.txt`. Set it once the production URL is known; until then Vercel's deployment URL is used when present, otherwise `http://localhost:3000`. |
 
 ### 3. Create the database tables
 

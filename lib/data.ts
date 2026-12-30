@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, asc, avg, count, desc, eq, gte, ilike, inArray, lte, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "@/db";
@@ -249,7 +250,12 @@ export async function getProductCategoryCounts(
   return rows;
 }
 
-export async function getProductById(
+/**
+ * One product with its rating. Wrapped in React cache() so the
+ * product page and its generateMetadata share a single query per
+ * request instead of reading the same row twice.
+ */
+export const getProductById = cache(async function getProductById(
   id: number
 ): Promise<ProductWithRating | null> {
   const db = getDb();
@@ -261,7 +267,7 @@ export async function getProductById(
   if (!row) return null;
   const [rated] = await withRatings([row]);
   return rated;
-}
+});
 
 /**
  * Products for the comparison page, in the order the shopper picked
