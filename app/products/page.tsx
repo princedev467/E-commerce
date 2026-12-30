@@ -4,8 +4,16 @@ import ProductGrid from "@/components/ProductGrid";
 import ProductFilterBar, { parseSort } from "@/components/ProductFilterBar";
 import Pagination from "@/components/Pagination";
 import DbSetupNotice from "@/components/DbSetupNotice";
+import { pageMetadata } from "@/lib/seo";
+import { STORE } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "All Products",
+  description: `Browse the full ${STORE.name} catalogue — filter by category and price, sort by rating or price, and add to cart in one tap.`,
+  path: "/products",
+});
 
 interface SearchParams {
   search?: string;

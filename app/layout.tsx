@@ -5,10 +5,38 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CompareTray from "@/components/CompareTray";
 import { STORE } from "@/lib/store";
+import { getSiteUrl } from "@/lib/seo";
 
+/**
+ * Site-wide SEO/share defaults. metadataBase comes from configuration
+ * (lib/seo.ts), so canonical/Open Graph URLs use the real production
+ * origin once NEXT_PUBLIC_SITE_URL is set — no domain is hardcoded.
+ * Pages override title/description via pageMetadata (lib/seo.ts);
+ * the share image defaults to app/opengraph-image.tsx.
+ */
 export const metadata: Metadata = {
-  title: `${STORE.name} - Full-Stack E-Commerce`,
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: `${STORE.name} — ${STORE.tagline}`,
+    template: `%s · ${STORE.name}`,
+  },
   description: STORE.description,
+  applicationName: STORE.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: STORE.name,
+    title: `${STORE.name} — ${STORE.tagline}`,
+    description: STORE.description,
+    url: "/",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${STORE.name} — ${STORE.tagline}`,
+    description: STORE.description,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
