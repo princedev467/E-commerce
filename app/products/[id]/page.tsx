@@ -132,7 +132,7 @@ export default async function ProductDetailPage({
             ) !== null &&
               product.compareAtPriceInPaise && (
                 <>
-                  <span className="text-lg text-slate-400 line-through">
+                  <span className="text-lg text-slate-500 line-through">
                     {formatINR(product.compareAtPriceInPaise)}
                   </span>
                   <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-sm font-semibold text-white">
@@ -150,7 +150,7 @@ export default async function ProductDetailPage({
               stockState(product.stock) === "out-of-stock"
                 ? "text-red-600"
                 : stockState(product.stock) === "low-stock"
-                  ? "text-amber-600"
+                  ? "text-amber-700"
                   : "text-emerald-600"
             }`}
           >

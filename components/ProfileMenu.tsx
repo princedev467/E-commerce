@@ -130,7 +130,7 @@ export default function ProfileMenu({ user }: { user: HeaderUser | null }) {
               onClick={() => setOpen(false)}
               className={itemClass}
             >
-              <Icon className="h-5 w-5 shrink-0 text-slate-400" />
+              <Icon className="h-5 w-5 shrink-0 text-slate-500" />
               {label}
             </Link>
           ))}

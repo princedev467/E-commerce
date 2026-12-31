@@ -190,7 +190,7 @@ export default async function SearchPage({
 
       {!isLanding && products.length > 0 && resultCategories.length > 1 && (
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             In these results
           </span>
           {resultCategories.map(({ category, count }) => (

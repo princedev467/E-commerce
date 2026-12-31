@@ -96,7 +96,7 @@ export default function CompareTray() {
       ) : (
         <span
           aria-disabled="true"
-          className="shrink-0 cursor-not-allowed rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-400"
+          className="shrink-0 cursor-not-allowed rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-500"
         >
           Compare now
         </span>

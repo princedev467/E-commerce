@@ -252,7 +252,7 @@ export default function AddressBook({
           >
             Add a new address
           </button>
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-slate-500">
             {addresses.length} of {maxAddresses} addresses saved. Your
             default address is pre-selected at checkout.
           </p>

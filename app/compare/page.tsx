@@ -111,7 +111,7 @@ export default async function ComparePage({
             </span>
           </span>
         ) : (
-          <span className="text-slate-400">No reviews yet</span>
+          <span className="text-slate-500">No reviews yet</span>
         ),
     },
     { label: "Category", cell: (p) => p.category },
@@ -123,7 +123,7 @@ export default async function ComparePage({
             stockState(p.stock) === "out-of-stock"
               ? "text-red-600"
               : stockState(p.stock) === "low-stock"
-                ? "text-amber-600"
+                ? "text-amber-700"
                 : "text-emerald-600"
           }`}
         >
@@ -134,7 +134,7 @@ export default async function ComparePage({
       label: "Colours",
       cell: (p) => {
         const variants = p.colourVariants ?? [];
-        if (variants.length === 0) return <span className="text-slate-400">—</span>;
+        if (variants.length === 0) return <span className="text-slate-500">—</span>;
         return (
           <span className="flex flex-wrap items-center gap-2">
             <ColourSwatches variants={variants} selectedName={null} />
@@ -151,7 +151,7 @@ export default async function ComparePage({
         p.featured ? (
           <span className="font-medium text-indigo-600">Yes</span>
         ) : (
-          <span className="text-slate-400">—</span>
+          <span className="text-slate-500">—</span>
         ),
     },
     {

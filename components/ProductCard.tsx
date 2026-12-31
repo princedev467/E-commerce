@@ -138,7 +138,7 @@ export default function ProductCard({
               </span>
             </>
           ) : (
-            <span className="font-medium text-slate-400">New arrival</span>
+            <span className="font-medium text-slate-500">New arrival</span>
           )}
         </div>
         {variants.length > 0 && (
@@ -156,7 +156,7 @@ export default function ProductCard({
               {formatINR(product.priceInPaise)}
             </span>
             {discount !== null && product.compareAtPriceInPaise && (
-              <span className="block text-xs leading-tight text-slate-400 line-through">
+              <span className="block text-xs leading-tight text-slate-500 line-through">
                 {formatINR(product.compareAtPriceInPaise)}
               </span>
             )}

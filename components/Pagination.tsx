@@ -8,7 +8,7 @@ import {
 const linkClass =
   "min-w-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-center text-sm font-medium text-slate-700 hover:border-indigo-400 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-200";
 const disabledClass =
-  "min-w-9 cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-center text-sm font-medium text-slate-400";
+  "min-w-9 cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-center text-sm font-medium text-slate-500";
 
 /**
  * The one catalogue pagination bar, shared by All Products (/products)
@@ -79,7 +79,7 @@ export default function Pagination({
               <span
                 key={`ellipsis-${index}`}
                 aria-hidden="true"
-                className="px-1 text-sm text-slate-400"
+                className="px-1 text-sm text-slate-500"
               >
                 …
               </span>

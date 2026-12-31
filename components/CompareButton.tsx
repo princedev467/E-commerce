@@ -96,10 +96,10 @@ export default function CompareButton({
         aria-label={label}
         title={inCompare ? "Remove from comparison" : "Add to comparison"}
         className={
-          "flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 " +
+          "flex h-10 w-10 items-center justify-center rounded-full shadow-sm ring-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 " +
           (inCompare
             ? "bg-indigo-600 text-white ring-indigo-600"
-            : "bg-white/90 text-slate-400 ring-slate-200 hover:text-indigo-600")
+            : "bg-white/90 text-slate-500 ring-slate-200 hover:text-indigo-600")
         }
       >
         {inCompare ? (

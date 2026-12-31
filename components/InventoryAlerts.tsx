@@ -203,7 +203,7 @@ export default function InventoryAlerts({ report }: { report: InventoryReport })
                       >
                         {row.name}
                       </Link>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-xs text-slate-500">
                         {row.category} · {formatINR(row.priceInPaise)}
                       </span>
                     </span>
@@ -212,7 +212,7 @@ export default function InventoryAlerts({ report }: { report: InventoryReport })
                 <td className="px-4 py-3 text-slate-500">
                   {row.sellerName ?? "Store product"}
                   {row.sellerEmail && (
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-slate-500">
                       {row.sellerEmail}
                     </span>
                   )}
@@ -266,7 +266,7 @@ export default function InventoryAlerts({ report }: { report: InventoryReport })
                     </button>
                   </span>
                   {row.suggestedRestock > 0 && (
-                    <span className="mt-1 block text-xs text-slate-400">
+                    <span className="mt-1 block text-xs text-slate-500">
                       Suggested +{row.suggestedRestock}
                     </span>
                   )}

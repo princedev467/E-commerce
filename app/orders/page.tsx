@@ -36,7 +36,7 @@ export default async function OrdersPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="font-bold text-slate-900">Order #{order.id}</span>
-                  <span className="ml-3 text-sm text-slate-400">
+                  <span className="ml-3 text-sm text-slate-500">
                     {new Date(order.createdAt).toLocaleString("en-IN")}
                   </span>
                 </div>

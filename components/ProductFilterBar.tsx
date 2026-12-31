@@ -84,7 +84,7 @@ export default function ProductFilterBar({
       <div className="min-w-52 flex-1">
         <label htmlFor="filter-search" className={labelClass}>Search</label>
         <div className="relative mt-1">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
           <input
             id="filter-search"
             name={searchParamName}
