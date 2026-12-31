@@ -134,7 +134,7 @@ export default function AdminManagement({
 
   function roleActions(user: AdminUserRow) {
     if (user.id === currentAdminId) {
-      return <span className="text-xs text-slate-400">You</span>;
+      return <span className="text-xs text-slate-500">You</span>;
     }
     return (
       <div className="flex flex-wrap gap-2">
@@ -265,7 +265,7 @@ export default function AdminManagement({
                 <td className="px-4 py-3">
                   <span className="font-semibold text-slate-900">{row.sellerName}</span>
                   {row.sellerEmail && (
-                    <span className="block text-xs text-slate-400">{row.sellerEmail}</span>
+                    <span className="block text-xs text-slate-500">{row.sellerEmail}</span>
                   )}
                 </td>
                 <td className="px-4 py-3">{row.productCount}</td>
@@ -300,7 +300,7 @@ export default function AdminManagement({
               <tr key={user.id} className="border-b border-slate-100 align-top last:border-0">
                 <td className="px-4 py-3">
                   <span className="font-semibold text-slate-900">{user.name}</span>
-                  <span className="block text-xs text-slate-400">
+                  <span className="block text-xs text-slate-500">
                     {user.email} · joined{" "}
                     {new Date(user.createdAt).toLocaleDateString("en-IN")}
                   </span>
@@ -344,16 +344,16 @@ export default function AdminManagement({
               <tr key={order.id} className="border-b border-slate-100 align-top last:border-0">
                 <td className="px-4 py-3">
                   <span className="font-semibold text-slate-900">#{order.id}</span>
-                  <span className="block text-xs text-slate-400">
+                  <span className="block text-xs text-slate-500">
                     {new Date(order.createdAt).toLocaleString("en-IN")}
                   </span>
-                  <span className="block text-xs capitalize text-slate-400">
+                  <span className="block text-xs capitalize text-slate-500">
                     {order.paymentMethod} · {order.paymentStatus}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-slate-600">
                   {order.buyerName}
-                  <span className="block text-xs text-slate-400">
+                  <span className="block text-xs text-slate-500">
                     {order.buyerEmail} · {order.shippingCity}
                   </span>
                 </td>
@@ -525,7 +525,7 @@ export default function AdminManagement({
               <tr key={coupon.id} className="border-b border-slate-100 align-top last:border-0">
                 <td className="px-4 py-3">
                   <span className="font-bold text-slate-900">{coupon.code}</span>
-                  <span className="block text-xs text-slate-400">{coupon.description}</span>
+                  <span className="block text-xs text-slate-500">{coupon.description}</span>
                 </td>
                 <td className="px-4 py-3 text-slate-600">{couponDiscount(coupon)}</td>
                 <td className="px-4 py-3 text-slate-600">
@@ -533,7 +533,7 @@ export default function AdminManagement({
                     ? `Min order ${formatINR(coupon.minOrderInPaise)}`
                     : "No minimum"}
                   {coupon.expiresAt && (
-                    <span className="block text-xs text-slate-400">
+                    <span className="block text-xs text-slate-500">
                       Expires {new Date(coupon.expiresAt).toLocaleDateString("en-IN")}
                     </span>
                   )}

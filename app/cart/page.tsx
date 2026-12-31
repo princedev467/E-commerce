@@ -76,7 +76,7 @@ export default function CartPage() {
                   }
                   if (available !== undefined && stockState(available) === "low-stock") {
                     return (
-                      <span className="mt-1 text-sm font-medium text-amber-600">
+                      <span className="mt-1 text-sm font-medium text-amber-700">
                         Only {available} left in stock
                       </span>
                     );
@@ -85,16 +85,17 @@ export default function CartPage() {
                 })()}
                 <div className="mt-auto flex items-center gap-3 pt-2">
                   <div className="flex items-center rounded-lg border border-slate-300">
-                    <button onClick={() => setQuantity(item.productId, item.quantity - 1)} className="px-2.5 py-1" aria-label="Decrease quantity">−</button>
-                    <span className="min-w-8 text-center text-sm font-medium">{item.quantity}</span>
+                    <button type="button" onClick={() => setQuantity(item.productId, item.quantity - 1)} className="flex min-h-11 min-w-11 items-center justify-center px-2.5 py-1" aria-label={`Decrease quantity of ${item.name}`}>−</button>
+                    <span className="min-w-8 text-center text-sm font-medium" aria-live="polite" aria-label={`Quantity of ${item.name}: ${item.quantity}`}>{item.quantity}</span>
                     <button
+                      type="button"
                       onClick={() => setQuantity(item.productId, item.quantity + 1)}
                       disabled={
                         (liveStock?.[item.productId] ?? item.stock) !== undefined &&
                         item.quantity >= (liveStock?.[item.productId] ?? item.stock ?? Infinity)
                       }
-                      className="px-2.5 py-1 disabled:cursor-not-allowed disabled:text-slate-300"
-                      aria-label="Increase quantity"
+                      className="flex min-h-11 min-w-11 items-center justify-center px-2.5 py-1 disabled:cursor-not-allowed disabled:text-slate-300"
+                      aria-label={`Increase quantity of ${item.name}`}
                       title={
                         (liveStock?.[item.productId] ?? item.stock) !== undefined &&
                         item.quantity >= (liveStock?.[item.productId] ?? item.stock ?? Infinity)
@@ -103,7 +104,7 @@ export default function CartPage() {
                       }
                     >+</button>
                   </div>
-                  <button onClick={() => removeItem(item.productId)} className="text-sm text-red-600 hover:underline">
+                  <button type="button" onClick={() => removeItem(item.productId)} aria-label={`Remove ${item.name} from cart`} className="min-h-11 px-1 text-sm text-red-700 hover:underline">
                     Remove
                   </button>
                 </div>
@@ -126,13 +127,13 @@ export default function CartPage() {
             <dt>Total</dt><dd>{formatINR(totalInPaise + shipping)}</dd>
           </div>
         </dl>
-        <p className="mt-2 text-xs text-slate-400">Shipping is calculated again on the server at checkout. Free shipping on orders above ₹499.</p>
+        <p className="mt-2 text-xs text-slate-500">Shipping is calculated again on the server at checkout. Free shipping on orders above ₹499.</p>
         {issues.length > 0 ? (
           <>
             <span aria-disabled="true" className="mt-5 block cursor-not-allowed rounded-lg bg-slate-300 py-2.5 text-center font-medium text-white">
               Proceed to checkout
             </span>
-            <p className="mt-2 text-center text-xs text-red-600">
+            <p role="alert" className="mt-2 text-center text-xs text-red-700">
               Fix the stock issues above (adjust or remove those items) to continue.
             </p>
           </>

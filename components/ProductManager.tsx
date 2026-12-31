@@ -327,7 +327,7 @@ export default function ProductManager({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={url} alt="" className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 object-cover" />
                 ) : (
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 text-[10px] font-medium text-slate-400">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 text-[10px] font-medium text-slate-500">
                     {i === 0 ? "Main" : `View ${i + 1}`}
                   </span>
                 )}
@@ -470,7 +470,7 @@ export default function ProductManager({
                   {formatINR(product.priceInPaise)}
                   {product.compareAtPriceInPaise != null &&
                     product.compareAtPriceInPaise > product.priceInPaise && (
-                      <span className="ml-1.5 text-xs font-normal text-slate-400 line-through">
+                      <span className="ml-1.5 text-xs font-normal text-slate-500 line-through">
                         {formatINR(product.compareAtPriceInPaise)}
                       </span>
                     )}

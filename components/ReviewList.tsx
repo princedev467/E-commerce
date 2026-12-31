@@ -131,7 +131,7 @@ export default function ReviewList({
                   </span>
                 )}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500">
                 {new Date(review.createdAt).toLocaleDateString("en-IN")}
               </span>
             </div>
@@ -143,7 +143,7 @@ export default function ReviewList({
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               {review.isOwn ? (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   {review.helpfulCount}{" "}
                   {review.helpfulCount === 1 ? "person" : "people"} found
                   this helpful
@@ -167,7 +167,7 @@ export default function ReviewList({
                   Helpful ({review.helpfulCount})
                 </button>
               ) : viewer.signedIn ? (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   {review.helpfulCount} found this helpful · buyer accounts
                   can vote
                 </span>

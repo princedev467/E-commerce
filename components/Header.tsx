@@ -26,12 +26,12 @@ function HeaderIconLink({
     <Link
       href={href}
       aria-label={badge ? `${label}, ${badge} items` : label}
-      className="relative flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-slate-700 hover:bg-slate-100 hover:text-indigo-600"
+      className="relative flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 hover:text-indigo-600"
     >
       <span className="relative">
         {children}
         {badge !== undefined && badge > 0 && (
-          <span className="absolute -right-2.5 -top-2 min-w-5 rounded-full bg-indigo-600 px-1 py-0.5 text-center text-[10px] font-bold leading-none text-white">
+          <span aria-hidden="true" className="absolute -right-2.5 -top-2 min-w-5 rounded-full bg-indigo-600 px-1 py-0.5 text-center text-[10px] font-bold leading-none text-white">
             {badge}
           </span>
         )}
@@ -130,10 +130,10 @@ export default function Header() {
           aria-label="Store menu"
           className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <Link href="/" className={menuLinkClass(pathname === "/")}>
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={menuLinkClass(pathname === "/")}>
             Home
           </Link>
-          <Link href="/products" className={menuLinkClass(pathname === "/products")}>
+          <Link href="/products" aria-current={pathname === "/products" ? "page" : undefined} className={menuLinkClass(pathname === "/products")}>
             All Products
           </Link>
           {categories.map((category) => (

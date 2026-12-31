@@ -43,11 +43,23 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body className="flex min-h-screen flex-col antialiased">
         <CartProvider>
+          {/* First tab stop on every page: keyboard and screen-reader
+              shoppers can jump past the header straight to the content. */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:font-medium focus:text-white"
+          >
+            Skip to main content
+          </a>
           <Header />
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6"
+          >
             {children}
           </main>
           <Footer />

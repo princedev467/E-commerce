@@ -11,3 +11,34 @@ body {
   font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
 }
+
+@layer base {
+  /*
+   * Accessibility basics (Day 25), shared by every page instead of
+   * repeating focus classes on each link/button:
+   * - a visible keyboard focus ring wherever a component has not
+   *   already designed its own (utilities layer still wins);
+   * - anchor jumps land below the sticky header, not under it;
+   * - shoppers who ask their device for reduced motion get no
+   *   pulsing skeletons, hover lifts or zoom transitions.
+   */
+  :focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+
+  html {
+    scroll-padding-top: 9rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -37,7 +37,7 @@ export default function ReviewForm({ productId }: { productId: number }) {
   return (
     <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
       <h3 className="font-semibold text-slate-900">Write a review</h3>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
       <label className="mt-4 block text-sm font-medium text-slate-700">
         Rating
         <select

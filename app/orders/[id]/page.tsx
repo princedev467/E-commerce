@@ -70,7 +70,7 @@ export default async function OrderTrackingPage({
       >
         <OrderTrackingTimeline status={order.status} placedAt={order.createdAt} />
         {order.status !== "cancelled" && order.status !== "delivered" && (
-          <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-400">
+          <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">
             This page always shows the latest status saved for your order —
             refresh it any time to check for updates.
           </p>
@@ -108,7 +108,7 @@ export default async function OrderTrackingPage({
             {order.paymentMethod === "cod" &&
               order.paymentStatus !== "paid" &&
               order.status !== "cancelled" && (
-                <p className="pt-1 text-xs text-slate-400">
+                <p className="pt-1 text-xs text-slate-500">
                   Please keep {formatINR(order.totalInPaise)} ready to pay
                   when your order arrives.
                 </p>

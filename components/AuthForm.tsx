@@ -52,7 +52,7 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
         <p className="mt-1 text-sm text-slate-500">
           {isSignup ? "Choose a buyer or seller account to get started." : "Sign in to open your buyer, seller or admin panel."}
         </p>
-        {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <div className="mt-6 space-y-4">
           {isSignup && (
             <fieldset>
@@ -73,16 +73,16 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
           {isSignup && (
             <div>
               <label htmlFor="name" className="text-sm font-medium text-slate-700">Full name</label>
-              <input id="name" name="name" required minLength={2} className={`${inputClass} mt-1`} placeholder="Prince Movaliya" />
+              <input id="name" name="name" autoComplete="name" required minLength={2} className={`${inputClass} mt-1`} placeholder="Prince Movaliya" />
             </div>
           )}
           <div>
             <label htmlFor="email" className="text-sm font-medium text-slate-700">Email</label>
-            <input id="email" name="email" type="email" required className={`${inputClass} mt-1`} placeholder="you@example.com" />
+            <input id="email" name="email" type="email" autoComplete="email" required className={`${inputClass} mt-1`} placeholder="you@example.com" />
           </div>
           <div>
             <label htmlFor="password" className="text-sm font-medium text-slate-700">Password</label>
-            <input id="password" name="password" type="password" required minLength={isSignup ? 8 : 1} className={`${inputClass} mt-1`} placeholder={isSignup ? "At least 8 characters" : "Your password"} />
+            <input id="password" name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} required minLength={isSignup ? 8 : 1} className={`${inputClass} mt-1`} placeholder={isSignup ? "At least 8 characters" : "Your password"} />
           </div>
         </div>
         <button type="submit" disabled={submitting} className="mt-6 w-full rounded-lg bg-indigo-600 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:bg-slate-300">

@@ -82,7 +82,7 @@ export function OrderTrackingTimeline({
                   ? "bg-indigo-600 text-white"
                   : current
                     ? "bg-indigo-600 text-white ring-4 ring-indigo-100"
-                    : "bg-slate-200 text-slate-400"
+                    : "bg-slate-200 text-slate-500"
               }`}
             >
               {complete ? (
@@ -97,7 +97,7 @@ export function OrderTrackingTimeline({
             </span>
             <span
               className={`block ${compact ? "mt-1.5 text-[11px] leading-tight" : "text-sm"} ${
-                reached ? "font-semibold text-slate-900" : "text-slate-400"
+                reached ? "font-semibold text-slate-900" : "text-slate-500"
               }`}
             >
               {step.label}

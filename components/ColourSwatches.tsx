@@ -39,7 +39,7 @@ export default function ColourSwatches({
             onClick={() =>
               onSelect(selectedName === variant.name ? null : variant)
             }
-            className={`h-4 w-4 shrink-0 rounded-full border border-slate-300 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 ${
+            className={`relative h-4 w-4 shrink-0 rounded-full border border-slate-300 transition after:absolute after:-inset-2.5 after:content-[''] hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 ${
               selectedName === variant.name
                 ? "ring-2 ring-indigo-600 ring-offset-1"
                 : ""

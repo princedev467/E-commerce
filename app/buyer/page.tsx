@@ -49,7 +49,7 @@ export default async function BuyerPanelPage() {
             <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm">
               <span>
                 <span className="font-bold text-slate-900">Order #{order.id}</span>
-                <span className="ml-3 text-slate-400">{new Date(order.createdAt).toLocaleDateString("en-IN")}</span>
+                <span className="ml-3 text-slate-500">{new Date(order.createdAt).toLocaleDateString("en-IN")}</span>
                 <span className="ml-3"><OrderStatusBadge status={order.status} /></span>
               </span>
               <span className="flex items-center gap-4">

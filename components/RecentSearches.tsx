@@ -50,7 +50,7 @@ export default function RecentSearches({ currentQuery }: { currentQuery?: string
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-1.5">
-      <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
         Recent searches
       </span>
       {recent.map((query) => (
@@ -72,7 +72,7 @@ export default function RecentSearches({ currentQuery }: { currentQuery?: string
           }
           setRecent([]);
         }}
-        className="text-xs font-medium text-slate-400 hover:text-indigo-600"
+        className="text-xs font-medium text-slate-500 hover:text-indigo-600"
       >
         Clear
       </button>
