@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/components/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CompareTray from "@/components/CompareTray";
+import PwaRegistration from "@/components/PwaRegistration";
 import { STORE } from "@/lib/store";
 import { getSiteUrl } from "@/lib/seo";
 
@@ -37,6 +38,26 @@ export const metadata: Metadata = {
     description: STORE.description,
   },
   robots: { index: true, follow: true },
+  // Installable-app (PWA) basics: manifest from app/manifest.ts, icons
+  // generated from the shared logo mark (app/icons/), theme colour from
+  // lib/store.ts so the installed app matches the store branding.
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icons/apple-180",
+  },
+  appleWebApp: {
+    capable: true,
+    title: STORE.name,
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: STORE.themeColor,
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -64,6 +85,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <CompareTray />
+          <PwaRegistration />
         </CartProvider>
       </body>
     </html>
