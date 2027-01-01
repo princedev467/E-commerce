@@ -10,6 +10,10 @@ export const STORE = {
   tagline: "Everything you love, delivered to your door",
   description:
     "A full-stack e-commerce application built with Next.js, TypeScript, Drizzle ORM, PostgreSQL and Cloudinary.",
+  /** Brand colours shared by the logo, PWA manifest/icons and theme. */
+  themeColor: "#4f46e5",
+  themeColorAccent: "#7c3aed",
+  backgroundColor: "#f8fafc",
 } as const;
 
 /** Custom event fired when the wishlist changes, so the header badge stays live. */
