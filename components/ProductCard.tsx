@@ -10,35 +10,13 @@ import AddToCartButton from "./AddToCartButton";
 import WishlistButton from "./WishlistButton";
 import CompareButton from "./CompareButton";
 import ColourSwatches from "./ColourSwatches";
-import { StarIcon } from "./icons";
+import ProductQuickView from "./ProductQuickView";
+import Stars from "./Stars";
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
 
-/** Five SVG stars with partial fill for fractional ratings. */
-export function Stars({ rating }: { rating: number }) {
-  const clamped = Math.max(0, Math.min(5, rating));
-  return (
-    <span
-      className="relative inline-flex shrink-0"
-      role="img"
-      aria-label={`Rated ${rating} out of 5`}
-    >
-      <span className="flex text-slate-300">
-        {Array.from({ length: 5 }, (_, i) => (
-          <StarIcon key={i} filled className="h-3.5 w-3.5" />
-        ))}
-      </span>
-      <span
-        className="absolute inset-y-0 left-0 flex overflow-hidden text-amber-500"
-        style={{ width: `${(clamped / 5) * 100}%` }}
-        aria-hidden
-      >
-        {Array.from({ length: 5 }, (_, i) => (
-          <StarIcon key={i} filled className="h-3.5 w-3.5 shrink-0" />
-        ))}
-      </span>
-    </span>
-  );
-}
+// Re-exported so existing imports from ProductCard keep working; the
+// one implementation lives in components/Stars.tsx.
+export { default as Stars } from "./Stars";
 
 function Badge({
   children,
@@ -117,6 +95,11 @@ export default function ProductCard({
             name: product.name,
             imageUrl: product.imageUrl,
           }}
+        />
+        <ProductQuickView
+          product={product}
+          selectedColour={selectedColour}
+          onSelectColour={setSelectedColour}
         />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
